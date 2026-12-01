@@ -1,0 +1,20 @@
+
+> aangan-backend@1.0.0 test
+> npm run lint && jest --runInBand
+
+
+> aangan-backend@1.0.0 lint
+> eslint src tests scripts
+
+PASS tests/ai_planner_weather.test.js
+PASS tests/listings.test.js
+PASS tests/admin_uploads.test.js
+PASS tests/animals_reminders.test.js
+PASS tests/unit.test.js
+PASS tests/auth_profile.test.js
+
+Test Suites: 6 passed, 6 total
+Tests:       99 passed, 99 total
+Snapshots:   0 total
+Time:        3.22 s
+Ran all test suites.
