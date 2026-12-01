@@ -1,0 +1,38 @@
+
+> aangan-backend@1.0.0 test
+> npm run lint && jest --runInBand
+
+
+> aangan-backend@1.0.0 lint
+> eslint src tests scripts
+
+FAIL tests/breeding_feed.test.js
+  ● seasonal weather › humid heat triggers the heat tip even below 38 °C
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "moderate"
+    Received: "severe"
+
+    [0m [90m 189 |[39m     [36mconst[39m w [33m=[39m enrich({ tempC[33m:[39m [35m33[39m[33m,[39m humidity[33m:[39m [35m80[39m[33m,[39m condition[33m:[39m [32m'cloudy'[39m[33m,[39m days[33m:[39m [{ date[33m:[39m [32m'2026-08-01'[39m[33m,[39m maxC[33m:[39m [35m35[39m[33m,[39m minC[33m:[39m [35m28[39m[33m,[39m condition[33m:[39m [32m'cloudy'[39m[33m,[39m rhMean[33m:[39m [35m80[39m }] }[33m,[39m [36mnew[39m [33mDate[39m([32m'2026-08-01'[39m))[33m;[39m
+     [90m 190 |[39m     expect(w[33m.[39mseason)[33m.[39mtoBe([32m'monsoon'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 191 |[39m     expect(w[33m.[39mheatStress)[33m.[39mtoBe([32m'moderate'[39m)[33m;[39m
+     [90m     |[39m                          [31m[1m^[22m[39m
+     [90m 192 |[39m     expect(w[33m.[39mtip)[33m.[39mtoBe([32m'heat'[39m)[33m;[39m
+     [90m 193 |[39m   })[33m;[39m
+     [90m 194 |[39m })[33m;[39m[0m
+
+      at Object.toBe (tests/breeding_feed.test.js:191:26)
+
+PASS tests/ai_planner_weather.test.js
+PASS tests/listings.test.js
+PASS tests/admin_uploads.test.js
+PASS tests/animals_reminders.test.js
+PASS tests/auth_profile.test.js
+PASS tests/unit.test.js
+
+Test Suites: 1 failed, 6 passed, 7 total
+Tests:       1 failed, 121 passed, 122 total
+Snapshots:   0 total
+Time:        5.396 s
+Ran all test suites.
