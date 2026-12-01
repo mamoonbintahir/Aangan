@@ -1,0 +1,53 @@
+
+> aangan-backend@1.0.0 start
+> node src/server.js
+
+{"level":30,"time":1796133776118,"pid":2884,"hostname":"runnervm3lb7s","db":"aangan_e2e","msg":"MongoDB connected"}
+{"level":30,"time":1796133776369,"pid":2884,"hostname":"runnervm3lb7s","port":4000,"env":"development","auth":"dev","msg":"Aangan API listening"}
+{"level":30,"time":1796133785979,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/auth/session"},"res":{"statusCode":200},"responseTime":12,"msg":"request completed"}
+{"level":30,"time":1796133785996,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"PATCH","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1796133786004,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/auth/session"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786012,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"PATCH","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786017,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":2,"msg":"request completed"}
+{"level":30,"time":1796133786023,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"PATCH","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786034,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/catalog"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796133786049,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786065,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/uploads/image"},"res":{"statusCode":201},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1796133786083,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/listings"},"res":{"statusCode":201},"responseTime":14,"msg":"request completed"}
+{"level":30,"time":1796133786090,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/listings"},"res":{"statusCode":400},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786102,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/listings"},"res":{"statusCode":200},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1796133786110,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/listings"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786117,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/listings/6b0ed39af817dddde8403dcf"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796133786121,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/saved/ids"},"res":{"statusCode":200},"responseTime":2,"msg":"request completed"}
+{"level":30,"time":1796133786128,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"PUT","url":"/api/v1/saved/6b0ed39af817dddde8403dcf"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786134,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/saved"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786139,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"DELETE","url":"/api/v1/saved/6b0ed39af817dddde8403dcf"},"res":{"statusCode":200},"responseTime":2,"msg":"request completed"}
+{"level":30,"time":1796133786147,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/listings/6b0ed39af817dddde8403dcf/report"},"res":{"statusCode":201},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796133786154,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/listings/recommended"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796133786162,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"PATCH","url":"/api/v1/listings/6b0ed39af817dddde8403dcf"},"res":{"statusCode":200},"responseTime":6,"msg":"request completed"}
+{"level":30,"time":1796133786168,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/listings/6b0ed39af817dddde8403dcf/sold"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786173,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/listings/mine"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786182,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/listings"},"res":{"statusCode":201},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1796133786188,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"DELETE","url":"/api/v1/listings/6b0ed39af817dddde8403e06"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796133786198,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/uploads/image"},"res":{"statusCode":201},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786204,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/animals"},"res":{"statusCode":400},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786231,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/ai/conversations"},"res":{"statusCode":201},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796133786236,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/uploads/image"},"res":{"statusCode":201},"responseTime":2,"msg":"request completed"}
+{"level":30,"time":1796133786246,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/ai/conversations/6b0ed39af817dddde8403e10/messages"},"res":{"statusCode":200},"responseTime":8,"msg":"request completed"}
+{"level":30,"time":1796133786252,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/ai/conversations"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786258,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/ai/listing-assistant"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786263,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/ai/speech"},"res":{"statusCode":503},"err":{"type":"Error","message":"failed with status code 503","stack":"Error: failed with status code 503\n    at onResFinished (/home/runner/work/Aangan/Aangan/backend/node_modules/pino-http/logger.js:115:39)\n    at ServerResponse.onResponseComplete (/home/runner/work/Aangan/Aangan/backend/node_modules/pino-http/logger.js:178:14)\n    at ServerResponse.emit (node:events:531:35)\n    at onFinish (node:_http_outgoing:1084:10)\n    at callback (node:internal/streams/writable:766:21)\n    at afterWrite (node:internal/streams/writable:710:5)\n    at afterWriteTick (node:internal/streams/writable:696:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:88:21)"},"responseTime":2,"msg":"request errored"}
+{"level":30,"time":1796133786269,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"DELETE","url":"/api/v1/ai/conversations/6b0ed39af817dddde8403e10"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133786273,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/ai/conversations/6b0ed39af817dddde8403e10"},"res":{"statusCode":404},"responseTime":2,"msg":"request completed"}
+{"level":40,"time":1796133796283,"pid":2884,"hostname":"runnervm3lb7s","err":"The operation was aborted due to timeout","city":"Multan","provider":"fetchOpenMeteo","msg":"Weather provider failed"}
+{"level":30,"time":1796133796922,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/planner/generate"},"res":{"statusCode":200},"responseTime":10644,"msg":"request completed"}
+{"level":30,"time":1796133796935,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"POST","url":"/api/v1/planner/designs"},"res":{"statusCode":201},"responseTime":6,"msg":"request completed"}
+{"level":30,"time":1796133796942,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/planner/designs"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133796948,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/planner/designs/6b0ed3a4f817dddde8403e2c"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796133796952,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"DELETE","url":"/api/v1/planner/designs/6b0ed3a4f817dddde8403e2c"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":40,"time":1796133806956,"pid":2884,"hostname":"runnervm3lb7s","err":"The operation was aborted due to timeout","city":"Lahore","provider":"fetchOpenMeteo","msg":"Weather provider failed"}
+{"level":30,"time":1796133807540,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"GET","url":"/api/v1/weather"},"res":{"statusCode":200},"responseTime":10587,"msg":"request completed"}
+{"level":30,"time":1796133807564,"pid":2884,"hostname":"runnervm3lb7s","user":"6b0ed39af817dddde8403dc1","msg":"Account deleted"}
+{"level":30,"time":1796133807565,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"DELETE","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":16,"msg":"request completed"}
+{"level":30,"time":1796133807579,"pid":2884,"hostname":"runnervm3lb7s","user":"6b0ed399f817dddde8403dbb","msg":"Account deleted"}
+{"level":30,"time":1796133807580,"pid":2884,"hostname":"runnervm3lb7s","req":{"method":"DELETE","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":12,"msg":"request completed"}
