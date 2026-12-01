@@ -68,9 +68,9 @@ class HomeScreen extends ConsumerWidget {
               ),
 
               // Ask Aangan AI
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: const _AskAiCard(),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: _AskAiCard(),
               ),
 
               // Shortcuts

@@ -114,7 +114,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           children: [
             Text(context.tr('otp_title'), style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: AppSpace.sm),
-            Text(context.trf('otp_subtitle', {'phone': '⁦$phone⁩'}),
+            Text(context.trf('otp_subtitle', {'phone': '\u2066$phone\u2069'}),
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpace.xl),
             TextField(

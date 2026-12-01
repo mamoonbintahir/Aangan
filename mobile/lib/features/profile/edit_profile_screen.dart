@@ -22,7 +22,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _form = GlobalKey<FormState>();
   late final AppUser? _user = ref.read(sessionProvider).user;
   late final _name = TextEditingController(text: _user?.name ?? '');
-  late final _phone = TextEditingController(text: _user == null ? '' : PkPhone.display(_user!.phone));
+  late final _phone = TextEditingController(text: _user == null ? '' : PkPhone.display(_user.phone));
   late String? _city = _user?.city;
   late Interest? _interest = _user?.interest;
   bool _saving = false;
