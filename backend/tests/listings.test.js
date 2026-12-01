@@ -42,6 +42,7 @@ describe('create', () => {
   });
 
   test('drafts can be incomplete and are private', async () => {
+    await post({ categoryKey: 'parrots', status: 'draft', title: 'Go' }).expect(201); // short titles ok in drafts
     const d = await post({ categoryKey: 'parrots', status: 'draft' }).expect(201);
     expect(d.body.data.status).toBe('draft');
     await api().get(`/api/v1/listings/${d.body.data.id}`).set(auth(BUYER)).expect(404);

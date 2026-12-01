@@ -84,7 +84,7 @@ class Listing {
 
   /// Body for POST/PATCH /listings.
   Map<String, dynamic> toApi() => compact({
-        'title': title,
+        'title': title.trim().isEmpty ? null : title.trim(),
         'categoryKey': categoryId,
         'breed': breed,
         'age': age,

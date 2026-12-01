@@ -134,7 +134,11 @@ const listingBody = z.object({
   status: z.enum(['draft', 'active']).default('active'),
 });
 // Drafts may be incomplete.
-const draftBody = patchOf(listingBody).extend({ categoryKey: z.string().trim().min(2).max(40), status: z.literal('draft') });
+const draftBody = patchOf(listingBody).extend({
+  title: z.string().trim().max(70).optional(),
+  categoryKey: z.string().trim().min(2).max(40),
+  status: z.literal('draft'),
+});
 
 async function checkListing(body, { publishing }) {
   const cat = await getCategory(body.categoryKey);
@@ -155,7 +159,7 @@ router.post('/listings', limits.writes, ah(async (req, res) => {
   const cat = await checkListing(body, { publishing: body.status === 'active' });
   const l = await Listing.create({
     ...body,
-    title: body.title || cat.en,
+    title: body.title && body.title.length >= 2 ? body.title : cat.en,
     price: body.price ?? 0,
     city: body.city || req.user.city || 'Lahore',
     group: cat.group,
