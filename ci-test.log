@@ -1,0 +1,238 @@
+00:00 +0: loading /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart
+00:00 +0: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +2: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +3: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +4: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +5: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +6: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +7: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +8: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +9: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +10: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +11: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +12: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
+00:01 +13: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
+00:01 +14: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 3.0 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column
+  Column:file:///home/runner/work/Aangan/Aangan/mobile/lib/features/market/listing_card.dart:38:18
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#74daa OVERFLOWING:
+  creator: Column ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ←
+    _ActionsScope ← ⋯
+  parentData: <none> (can use size)
+  constraints: BoxConstraints(w=248.0, h=313.7)
+  size: Size(248.0, 313.7)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 3.0 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column
+  Column:file:///home/runner/work/Aangan/Aangan/mobile/lib/features/market/listing_card.dart:38:18
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#abe98 OVERFLOWING:
+  creator: Column ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ←
+    _ActionsScope ← ⋯
+  parentData: <none> (can use size)
+  constraints: BoxConstraints(w=248.0, h=313.7)
+  size: Size(248.0, 313.7)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 3.0 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column
+  Column:file:///home/runner/work/Aangan/Aangan/mobile/lib/features/market/listing_card.dart:38:18
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#2e7db OVERFLOWING:
+  creator: Column ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ←
+    _ActionsScope ← ⋯
+  parentData: <none> (can use size)
+  constraints: BoxConstraints(w=248.0, h=313.7)
+  size: Size(248.0, 313.7)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 3.0 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column
+  Column:file:///home/runner/work/Aangan/Aangan/mobile/lib/features/market/listing_card.dart:38:18
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#a513c OVERFLOWING:
+  creator: Column ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ←
+    _ActionsScope ← ⋯
+  parentData: <none> (can use size)
+  constraints: BoxConstraints(w=248.0, h=313.7)
+  size: Size(248.0, 313.7)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 3.0 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column
+  Column:file:///home/runner/work/Aangan/Aangan/mobile/lib/features/market/listing_card.dart:38:18
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#b559b OVERFLOWING:
+  creator: Column ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ←
+    _ActionsScope ← ⋯
+  parentData: <none> (can use size)
+  constraints: BoxConstraints(w=248.0, h=313.7)
+  size: Size(248.0, 313.7)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 3.0 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column
+  Column:file:///home/runner/work/Aangan/Aangan/mobile/lib/features/market/listing_card.dart:38:18
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#3b884 OVERFLOWING:
+  creator: Column ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+    DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ←
+    _ActionsScope ← ⋯
+  parentData: <none> (can use size)
+  constraints: BoxConstraints(w=248.0, h=313.7)
+  size: Size(248.0, 313.7)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (6) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +14 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Restricted species guard mock backend rejects restricted listings
+00:01 +14 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation [E]
+  Test failed. See exception logs above.
+  The test description was: signed-in user goes to Home with bottom navigation
+  
+00:01 +15 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Restricted species guard mock backend rejects restricted listings
+00:02 +16 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Marketplace search (mock) filters by city, group and price, sorts by price
+00:02 +17 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Marketplace search (mock) paginates
+00:03 +18 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: AI safety (mock) detects urgent symptoms in English, Roman Urdu and Urdu
+00:03 +19 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: AI safety (mock) listing assistant never invents health or vaccination claims
+00:04 +20 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Reminders daily reminder rolls forward to the next occurrence
+00:04 +21 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Reminders one-off reminder in the past is done
+00:04 +22 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Weather tips heat, rain, cold and none
+00:04 +23 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Localisation every English key has an Urdu translation
+00:04 +24 -1: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Localisation falls back to English, then to the key
+00:04 +25 -1: Some tests failed.
+
+Failing tests:
+  /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
