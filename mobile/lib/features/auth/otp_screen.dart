@@ -75,13 +75,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     });
     try {
       final user = await ref.read(authRepositoryProvider).verifyOtp(
-            verificationId: 'mock-verification',
+            verificationId: '',
             code: _code.text.trim(),
           );
       await ref.read(sessionProvider.notifier).signIn(user);
       // Router redirect moves on to profile setup.
     } on AppException catch (e) {
-      if (mounted) setState(() => _error = context.tr('err_${e.code}'));
+      if (mounted) setState(() => _error = context.trError(e));
     } catch (_) {
       if (mounted) setState(() => _error = context.tr('error_message'));
     } finally {
@@ -92,7 +92,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   Future<void> _resend() async {
     setState(() => _resending = true);
     try {
-      await ref.read(authRepositoryProvider).sendOtp(widget.phone!);
+      await ref.read(authRepositoryProvider).sendOtp(
+            widget.phone!,
+            resend: true,
+            onAutoVerified: (user) => ref.read(sessionProvider.notifier).signIn(user),
+          );
       if (!mounted) return;
       showSnack(context, context.tr('code_resent'));
       setState(_startCooldown);
@@ -135,7 +139,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 errorText: _error,
               ),
             ),
-            if (AppConfig.useMocks) ...[
+            if (AppConfig.useMocks || AppConfig.useDevAuth) ...[
               const SizedBox(height: AppSpace.md),
               NoticeBanner(text: context.trf('demo_otp', {'code': AppConfig.mockOtp})),
             ],

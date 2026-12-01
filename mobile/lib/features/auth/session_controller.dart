@@ -2,8 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_config.dart';
+import '../../data/catalog.dart';
 import '../../data/models/app_user.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/repositories.dart';
 
 class SessionState {
   const SessionState({
@@ -52,9 +55,48 @@ class SessionController extends Notifier<SessionState> {
   Future<void> setLanguage(String code) async {
     await ref.read(sharedPrefsProvider).setString(_kLang, code);
     state = state.copyWith(languageCode: code, languageChosen: true);
+    final user = state.user;
+    if (user != null && user.language != code && !AppConfig.useMocks) {
+      // Best effort: the server uses it for AI replies and notifications.
+      try {
+        await updateUser(user.copyWith(language: code));
+      } catch (_) {
+        // Saved locally; will sync with the next profile update.
+      }
+    }
   }
 
-  Future<void> signIn(AppUser user) => _persistUser(user);
+  Future<void> signIn(AppUser user) async {
+    // Keep the language picked during onboarding.
+    await _persistUser(user.language == null ? user.copyWith(language: state.languageCode) : user);
+    _afterSignIn();
+  }
+
+  void _afterSignIn() {
+    if (AppConfig.useMocks) return;
+    ref.read(pushServiceProvider).registerDevice();
+  }
+
+  /// App start (API mode): load the server catalog and refresh the profile.
+  /// A suspended/deleted account is signed out.
+  Future<void> bootstrap() async {
+    if (AppConfig.useMocks) return;
+    try {
+      Catalog.updateFromServer(await ref.read(catalogRepositoryProvider).categories());
+    } catch (_) {
+      // Built-in catalog is used offline.
+    }
+    if (state.user == null) return;
+    try {
+      final fresh = await ref.read(authRepositoryProvider).fetchCurrentUser();
+      if (fresh != null) await _persistUser(fresh);
+      _afterSignIn();
+    } on AppException catch (e) {
+      if (e.code == 'unauthorized' || e.code == 'forbidden') await _clearUser();
+    } catch (_) {
+      // Offline: keep the saved session.
+    }
+  }
 
   Future<void> updateUser(AppUser user) async {
     final saved = await ref.read(authRepositoryProvider).updateProfile(user);

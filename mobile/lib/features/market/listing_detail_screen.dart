@@ -13,9 +13,9 @@ import '../../core/widgets/animal_avatar.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/state_views.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/listing.dart';
 import '../../data/providers.dart';
+import '../auth/session_controller.dart';
 import 'market_providers.dart';
 import 'report_sheet.dart';
 
@@ -55,8 +55,7 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
   int _photoIndex = 0;
 
   Listing get l => widget.listing;
-  // Phase 4: compare with the signed-in user's backend id.
-  bool get _isOwn => l.sellerId == MockIds.currentUser;
+  bool get _isOwn => l.sellerId == ref.read(sessionProvider).user?.id;
 
   Future<void> _call() async {
     final ok = await launchUrl(Uri(scheme: 'tel', path: l.sellerPhone));

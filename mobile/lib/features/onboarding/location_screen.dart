@@ -6,14 +6,15 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/config/app_config.dart';
+import '../../data/providers.dart';
 import '../auth/session_controller.dart';
 import 'setup_progress.dart';
 
 /// Optional location step. Declining is always fine — the city chosen
 /// earlier is used instead.
 ///
-/// Phase 4: "Allow" calls the real OS permission prompt (geolocator /
-/// permission_handler). Until then it only records the choice.
+/// "Allow" asks the OS for location once and picks the nearest supported city.
 class LocationScreen extends ConsumerStatefulWidget {
   const LocationScreen({super.key});
 
@@ -28,9 +29,20 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
     final user = ref.read(sessionProvider).user;
     if (user == null) return;
     setState(() => _saving = true);
+    var city = user.city;
+    var allowed = allow;
+    if (allow && !AppConfig.useMocks) {
+      try {
+        city = await ref.read(locationServiceProvider).nearestCity();
+        if (mounted) showSnack(context, context.trf('location_set', {'city': city}));
+      } catch (e) {
+        allowed = false;
+        if (mounted) showSnack(context, context.trError(e), error: true);
+      }
+    }
     try {
       await ref.read(sessionProvider.notifier).updateUser(
-            user.copyWith(locationAllowed: allow, onboardingDone: true),
+            user.copyWith(locationAllowed: allowed, onboardingDone: true, city: city),
           );
       // Router redirect takes the user to Home.
     } catch (_) {

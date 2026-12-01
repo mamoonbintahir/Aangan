@@ -1,3 +1,5 @@
+import 'json_utils.dart';
+
 enum WeatherCondition { sunny, partlyCloudy, cloudy, rain, storm, fog, cold }
 
 extension WeatherConditionX on WeatherCondition {
@@ -52,6 +54,27 @@ class WeatherInfo {
 
   /// True while served by the mock provider — UI labels it.
   final bool isDemo;
+
+  factory WeatherInfo.fromJson(Map<String, dynamic> j) {
+    WeatherCondition cond(Object? v) =>
+        WeatherCondition.values.firstWhere((c) => c.name == v, orElse: () => WeatherCondition.partlyCloudy);
+    return WeatherInfo(
+      city: (j['city'] as String?) ?? '',
+      tempC: toInt(j['tempC']),
+      condition: cond(j['condition']),
+      humidity: toInt(j['humidity']),
+      updatedAt: parseDate(j['updatedAt']) ?? DateTime.now(),
+      days: ((j['days'] as List?) ?? const []).map((d) {
+        final m = asMap(d);
+        return WeatherDay(
+          date: DateTime.tryParse('${m['date']}') ?? DateTime.now(),
+          minC: toInt(m['minC']),
+          maxC: toInt(m['maxC']),
+          condition: cond(m['condition']),
+        );
+      }).toList(),
+    );
+  }
 
   /// Most relevant animal-care tip for the next 3 days, if any.
   WeatherTip? get tip {

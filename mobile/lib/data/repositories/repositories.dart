@@ -24,12 +24,22 @@ class AppException implements Exception {
 }
 
 abstract class AuthRepository {
-  /// Sends an OTP; returns a verification id used by [verifyOtp].
-  Future<String> sendOtp(String phoneE164);
+  /// Sends an OTP. Returns a verification id (also kept internally).
+  /// [onAutoVerified] fires if Android verifies the SMS automatically.
+  Future<String> sendOtp(String phoneE164, {bool resend = false, void Function(AppUser user)? onAutoVerified});
+
+  /// Verifies the code for the last [sendOtp] call.
   Future<AppUser> verifyOtp({required String verificationId, required String code});
   Future<AppUser> updateProfile(AppUser user);
+
+  /// Latest profile from the server (null in demo mode).
+  Future<AppUser?> fetchCurrentUser();
+  Future<void> updateNotificationPrefs(Map<String, bool> prefs);
   Future<void> logout();
   Future<void> deleteAccount();
+
+  /// Bearer token for API calls (null when signed out or in demo mode).
+  Future<String?> idToken();
 }
 
 abstract class ListingRepository {
@@ -76,7 +86,7 @@ abstract class AiRepository {
   /// Urdu speech-to-text. Returns the transcript.
   Future<String> transcribe(String audioPath, {required String lang});
 
-  /// Text-to-speech. Returns an audio URL/path, or null if unavailable.
+  /// Text-to-speech. Returns a local audio file path, or null in demo mode.
   Future<String?> synthesize(String text, {required String lang});
 
   /// Listing assistant: rewrites ONLY the facts the seller entered.
@@ -101,4 +111,9 @@ abstract class PlannerRepository {
 
 abstract class WeatherRepository {
   Future<WeatherInfo> forCity(String city);
+}
+
+abstract class CatalogRepository {
+  /// Server-managed categories (empty in demo mode).
+  Future<List<AnimalCategory>> categories();
 }

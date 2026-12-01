@@ -1,4 +1,5 @@
 import '../catalog.dart';
+import 'json_utils.dart';
 
 class SpaceInput {
   const SpaceInput({
@@ -23,6 +24,27 @@ class SpaceInput {
 
   AnimalCategory get category => Catalog.byId(categoryId);
   double get areaSqFt => lengthFt * widthFt;
+
+  factory SpaceInput.fromJson(Map<String, dynamic> j) => SpaceInput(
+        categoryId: (j['categoryKey'] as String?) ?? '',
+        lengthFt: toDouble(j['lengthFt']) ?? 1,
+        widthFt: toDouble(j['widthFt']) ?? 1,
+        heightFt: toDouble(j['heightFt']),
+        indoor: j['indoor'] == true,
+        city: (j['city'] as String?) ?? '',
+        notes: str(j['notes']),
+      );
+
+  Map<String, dynamic> toApi({String? lang}) => compact({
+        'categoryKey': categoryId,
+        'lengthFt': lengthFt,
+        'widthFt': widthFt,
+        'heightFt': heightFt,
+        'indoor': indoor,
+        'city': city,
+        'notes': notes,
+        'lang': lang,
+      });
 }
 
 class PlanZone {
@@ -53,6 +75,27 @@ class SpacePlan {
   final List<String> welfare;
   final List<String> improvements;
   final bool isDemo;
+
+  factory SpacePlan.fromJson(Map<String, dynamic> j) => SpacePlan(
+        zones: ((j['zones'] as List?) ?? const [])
+            .map((z) => asMap(z))
+            .map((z) => PlanZone(key: '${z['key']}', share: toDouble(z['share']) ?? 0.25))
+            .toList(),
+        ventilation: strList(j['ventilation']),
+        shade: strList(j['shade']),
+        weather: strList(j['weather']),
+        welfare: strList(j['welfare']),
+        improvements: strList(j['improvements']),
+      );
+
+  Map<String, dynamic> toApi() => {
+        'zones': [for (final z in zones) {'key': z.key, 'share': z.share}],
+        'ventilation': ventilation,
+        'shade': shade,
+        'weather': weather,
+        'welfare': welfare,
+        'improvements': improvements,
+      };
 }
 
 class SpaceDesign {
@@ -67,6 +110,15 @@ class SpaceDesign {
   final SpaceInput input;
   final SpacePlan plan;
   final DateTime createdAt;
+
+  bool get isNew => id.startsWith('new_');
+
+  factory SpaceDesign.fromJson(Map<String, dynamic> j) => SpaceDesign(
+        id: j['id'] as String,
+        input: SpaceInput.fromJson(asMap(j['input'])),
+        plan: SpacePlan.fromJson(asMap(j['plan'])),
+        createdAt: parseDate(j['createdAt']) ?? DateTime.now(),
+      );
 
   String title(String lang) =>
       '${input.category.label(lang)} · ${_n(input.lengthFt)}×${_n(input.widthFt)} ft';

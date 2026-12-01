@@ -1,8 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only what V1 needs. Microphone / location / notification permissions
-         are added in Phases 4–5 together with the features that use them,
-         and are requested at the moment of use, never at startup. -->
+    <!-- Each runtime permission below is requested only when the user uses
+         the feature (voice question, "use my location", reminders). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:label="Aangan"

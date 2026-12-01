@@ -15,6 +15,8 @@ import '../../core/widgets/state_views.dart';
 import '../../data/models/animal.dart';
 import '../../data/models/chat.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/repositories.dart';
+import '../../data/services/device_services.dart';
 import '../auth/session_controller.dart';
 import '../home/weather_providers.dart';
 import 'ai_providers.dart';
@@ -55,14 +57,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   int _recordSeconds = 0;
   Timer? _recordTimer;
 
-  // Audio playback (simulated in demo mode)
+  // Audio (real device services in API mode, simulated in demo mode)
+  late final VoiceRecorder _recorder;
+  late final AnswerPlayer _player;
   String? _playingId;
   double _playProgress = 0;
-  Timer? _playTimer;
 
   @override
   void initState() {
     super.initState();
+    _recorder = ref.read(voiceRecorderFactoryProvider)();
+    _player = ref.read(answerPlayerFactoryProvider)();
     _init();
   }
 
@@ -88,7 +93,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void dispose() {
     _recordTimer?.cancel();
-    _playTimer?.cancel();
+    _recorder.dispose();
+    _player.dispose();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -141,11 +147,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (viaVoice && ref.read(autoSpeakProvider)) {
         _play(updated.messages.last);
       }
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _sending = false;
-        _sendError = context.tr('err_ai_unavailable');
+        _sendError = e is AppException && e.code != 'server_error' && e.code != 'bad_response'
+            ? context.trError(e)
+            : context.tr('err_ai_unavailable');
         _lastFailedText = question;
         _pendingImage = image;
       });
@@ -153,12 +161,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   // ---- Voice (push-to-talk) ----
-  // Phase 5: replace the simulated recording with the `record` plugin
-  // (mic permission requested here, not at app start) and upload audio to
-  // the backend STT endpoint.
+  // The microphone permission is requested here, on first tap, never at startup.
 
-  void _startRecording() {
+  Future<void> _startRecording() async {
     _stopPlayback();
+    final allowed = await _recorder.start();
+    if (!mounted) return;
+    if (!allowed) {
+      setState(() {
+        _voice = VoiceState.idle;
+        _voicePanelOpen = false;
+      });
+      showSnack(context, context.tr('err_mic_denied'), error: true);
+      return;
+    }
     setState(() {
       _voice = VoiceState.recording;
       _recordSeconds = 0;
@@ -173,32 +189,39 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _stopRecording() async {
     _recordTimer?.cancel();
     if (_recordSeconds < 1) {
+      await _recorder.cancel();
+      if (!mounted) return;
       setState(() => _voice = VoiceState.idle);
       showSnack(context, context.tr('hold_longer'));
       return;
     }
     setState(() => _voice = VoiceState.processing);
     try {
-      final transcript = await ref
-          .read(aiRepositoryProvider)
-          .transcribe('mock-audio', lang: ref.read(langProvider));
+      final path = await _recorder.stop();
+      if (path == null) throw const AppException('no_speech');
+      final transcript = await ref.read(aiRepositoryProvider).transcribe(path, lang: ref.read(langProvider));
       if (!mounted) return;
       setState(() {
         _voice = VoiceState.idle;
         _voicePanelOpen = false;
       });
       await _send(transcript, viaVoice: true);
-    } catch (_) {
-      if (mounted) setState(() => _voice = VoiceState.error);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _voice = VoiceState.error);
+      if (e is AppException && (e.code == 'voice_unavailable' || e.code == 'no_speech' || e.code == 'network')) {
+        showSnack(context, context.trError(e), error: true);
+      }
     }
   }
 
   void _cancelRecording() {
     _recordTimer?.cancel();
+    _recorder.cancel();
     setState(() => _voice = VoiceState.idle);
   }
 
-  // ---- Playback ----
+  // ---- Playback of spoken answers ----
 
   Future<void> _play(ChatMessage m) async {
     _stopPlayback();
@@ -206,11 +229,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _playingId = m.id;
       _playProgress = 0;
     });
+    String? path;
     try {
-      final url = await ref.read(aiRepositoryProvider).synthesize(m.text, lang: ref.read(langProvider));
-      if (url != null) {
-        // Phase 5: play `url` with an audio player (just_audio) here.
-      }
+      path = await ref.read(aiRepositoryProvider).synthesize(m.text, lang: ref.read(langProvider));
     } catch (_) {
       if (mounted) {
         _stopPlayback();
@@ -219,26 +240,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
     if (!mounted || _playingId != m.id) return;
-    // Demo mode: simulate playback timing so the controls can be tested.
-    final totalMs = (m.text.length * 55).clamp(3000, 20000);
-    const tick = 100;
-    var elapsed = 0;
-    _playTimer = Timer.periodic(const Duration(milliseconds: tick), (t) {
-      elapsed += tick;
-      if (!mounted || _playingId != m.id) {
-        t.cancel();
-        return;
-      }
-      if (elapsed >= totalMs) {
-        _stopPlayback();
-      } else {
-        setState(() => _playProgress = elapsed / totalMs);
-      }
+    final estimated = Duration(milliseconds: (m.text.length * 55).clamp(3000, 20000));
+    await _player.play(path, estimated: estimated, onProgress: (p) {
+      if (mounted && _playingId == m.id) setState(() => _playProgress = p);
     });
+    if (mounted && _playingId == m.id) _stopPlayback();
   }
 
   void _stopPlayback() {
-    _playTimer?.cancel();
+    _player.stop();
     if (_playingId != null && mounted) {
       setState(() {
         _playingId = null;

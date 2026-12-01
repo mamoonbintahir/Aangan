@@ -5,8 +5,10 @@ class MockIds {
   MockIds._();
   static const currentUser = 'u_demo';
   static int _counter = 0;
+  /// Temporary id for records not yet saved. The `new_` prefix tells API
+  /// repositories to create (POST) instead of update (PATCH).
   static String next(String prefix) =>
-      '${prefix}_${DateTime.now().microsecondsSinceEpoch}_${_counter++}';
+      'new_${prefix}_${DateTime.now().microsecondsSinceEpoch}_${_counter++}';
 }
 
 Future<void> mockLatency([int ms = 450]) =>

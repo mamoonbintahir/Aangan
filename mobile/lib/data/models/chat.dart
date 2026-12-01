@@ -1,3 +1,4 @@
+import 'json_utils.dart';
 import 'weather.dart';
 
 enum ChatRole { user, assistant }
@@ -26,6 +27,16 @@ class ChatMessage {
   /// TTS audio for assistant replies (null when not generated).
   final String? audioUrl;
   final DateTime createdAt;
+
+  factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
+        id: (j['id'] as String?) ?? '',
+        role: j['role'] == 'user' ? ChatRole.user : ChatRole.assistant,
+        text: (j['text'] as String?) ?? '',
+        imagePath: str(j['imageUrl']),
+        viaVoice: j['viaVoice'] == true,
+        urgent: j['urgent'] == true,
+        createdAt: parseDate(j['createdAt']) ?? DateTime.now(),
+      );
 }
 
 class Conversation {
@@ -35,7 +46,8 @@ class Conversation {
     required this.messages,
     required this.updatedAt,
     this.animalId,
-  });
+    String? preview,
+  }) : _preview = preview;
 
   final String id;
   final String title;
@@ -43,7 +55,19 @@ class Conversation {
   final DateTime updatedAt;
   final String? animalId;
 
-  String get preview => messages.isEmpty ? '' : messages.last.text;
+  String get preview => _preview ?? (messages.isEmpty ? '' : messages.last.text);
+  final String? _preview;
+
+  factory Conversation.fromJson(Map<String, dynamic> j) => Conversation(
+        id: j['id'] as String,
+        title: (j['title'] as String?) ?? '',
+        messages: ((j['messages'] as List?) ?? const [])
+            .map((m) => ChatMessage.fromJson(asMap(m)))
+            .toList(),
+        updatedAt: parseDate(j['updatedAt']) ?? DateTime.now(),
+        animalId: str(j['animalId']),
+        preview: str(j['preview']),
+      );
 }
 
 /// Context sent with a question. Only relevant parts are filled.

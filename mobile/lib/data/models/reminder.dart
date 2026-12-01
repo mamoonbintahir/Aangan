@@ -1,3 +1,5 @@
+import 'json_utils.dart';
+
 enum ReminderRepeat { none, daily, weekly, monthly }
 
 class Reminder {
@@ -32,6 +34,25 @@ class Reminder {
     }
     return next;
   }
+
+  bool get isNew => id.startsWith('new_');
+
+  factory Reminder.fromJson(Map<String, dynamic> j) => Reminder(
+        id: j['id'] as String,
+        title: (j['title'] as String?) ?? '',
+        at: parseDate(j['at']) ?? DateTime.now(),
+        repeat: ReminderRepeat.values.firstWhere((r) => r.name == j['repeat'], orElse: () => ReminderRepeat.none),
+        animalId: str(j['animalId']),
+        enabled: j['enabled'] != false,
+      );
+
+  Map<String, dynamic> toApi() => {
+        'title': title,
+        'at': at.toUtc().toIso8601String(),
+        'repeat': repeat.name,
+        'animalId': animalId,
+        'enabled': enabled,
+      };
 
   bool isDone(DateTime now) => repeat == ReminderRepeat.none && at.isBefore(now);
 

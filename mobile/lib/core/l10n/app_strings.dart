@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../data/repositories/repositories.dart';
+
 /// English + Urdu UI strings. Lookup falls back to English, then the key.
 /// Keep labels short — this app is designed for low-literacy-friendly UI.
 class AppStrings {
@@ -7,6 +9,8 @@ class AppStrings {
 
   static String of(String lang, String key) =>
       (lang == 'ur' ? ur[key] : null) ?? en[key] ?? key;
+
+  static bool has(String key) => en.containsKey(key);
 
   static const Map<String, String> en = {
     // Brand & common
@@ -227,6 +231,34 @@ class AppStrings {
     'v_category_first': 'Choose an animal type first', 'v_photo': 'Add at least one photo',
 
     // Errors (err_<code>)
+    'err_network': 'No internet connection. Please check and try again.',
+    'err_timeout': 'The server is taking too long. Please try again.',
+    'err_server_error': 'Server problem. Please try again in a moment.',
+    'err_bad_response': 'Something went wrong. Please try again.',
+    'err_rate_limited': 'Too many requests. Please wait a minute.',
+    'err_unauthorized': 'Please sign in again.',
+    'err_forbidden': 'You are not allowed to do this.',
+    'err_validation_error': 'Some fields are invalid. Please check and try again.',
+    'err_photo_required': 'Add at least one photo',
+    'err_unknown_category': 'Please choose an animal type',
+    'err_listing_sold': 'Sold listings cannot be edited',
+    'err_invalid_phone': 'This mobile number is not valid.',
+    'err_otp_expired': 'The code has expired. Please request a new one.',
+    'err_too_many_requests': 'Too many attempts. Please try again later.',
+    'err_auth_not_configured': 'Sign-in is not available right now.',
+    'err_location_denied': 'Location permission was not given. Your selected city will be used.',
+    'err_location_off': 'Location is turned off. Your selected city will be used.',
+    'err_location_failed': 'Could not find your location. Your selected city will be used.',
+    'err_mic_denied': 'Microphone permission is needed to ask by voice. You can type instead.',
+    'err_voice_unavailable': 'Voice is not available right now. Please type your question.',
+    'err_no_speech': 'No speech heard. Please try again.',
+    'err_upload_failed': 'Photo upload failed. Please try again.',
+    'err_unsupported_image': 'This photo format is not supported.',
+    'err_past_time': 'Please choose a future time',
+    'err_weather_unavailable': 'Weather is not available right now.',
+    'err_conversation_full': 'This chat is full. Please start a new chat.',
+    'location_set': 'City set to {city}',
+    'notif_permission_denied': 'Notifications are blocked. Allow them in phone settings to get reminders.',
     'err_invalid_otp': 'Wrong code. Please check and try again.',
     'err_otp_send': 'Could not send the code. Please try again.',
     'err_restricted_species': 'This looks like a protected species. It cannot be listed on Aangan.',
@@ -440,6 +472,34 @@ class AppStrings {
     'v_city': 'براہِ کرم شہر منتخب کریں', 'v_category': 'براہِ کرم جانور کی قسم منتخب کریں',
     'v_category_first': 'پہلے جانور کی قسم منتخب کریں', 'v_photo': 'کم از کم ایک تصویر شامل کریں',
 
+    'err_network': 'انٹرنیٹ کنکشن نہیں۔ چیک کر کے دوبارہ کوشش کریں۔',
+    'err_timeout': 'سرور جواب دینے میں دیر کر رہا ہے۔ دوبارہ کوشش کریں۔',
+    'err_server_error': 'سرور میں مسئلہ ہے۔ تھوڑی دیر بعد کوشش کریں۔',
+    'err_bad_response': 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔',
+    'err_rate_limited': 'بہت زیادہ درخواستیں۔ ایک منٹ انتظار کریں۔',
+    'err_unauthorized': 'براہِ کرم دوبارہ سائن ان کریں۔',
+    'err_forbidden': 'آپ کو اس کی اجازت نہیں۔',
+    'err_validation_error': 'کچھ خانے درست نہیں۔ چیک کر کے دوبارہ کوشش کریں۔',
+    'err_photo_required': 'کم از کم ایک تصویر شامل کریں',
+    'err_unknown_category': 'براہِ کرم جانور کی قسم منتخب کریں',
+    'err_listing_sold': 'فروخت شدہ اشتہار تبدیل نہیں ہو سکتا',
+    'err_invalid_phone': 'یہ موبائل نمبر درست نہیں۔',
+    'err_otp_expired': 'کوڈ کی مدت ختم ہو گئی۔ نیا کوڈ منگوائیں۔',
+    'err_too_many_requests': 'بہت زیادہ کوششیں۔ بعد میں کوشش کریں۔',
+    'err_auth_not_configured': 'سائن ان ابھی دستیاب نہیں۔',
+    'err_location_denied': 'لوکیشن کی اجازت نہیں ملی۔ منتخب شہر استعمال ہوگا۔',
+    'err_location_off': 'لوکیشن بند ہے۔ منتخب شہر استعمال ہوگا۔',
+    'err_location_failed': 'لوکیشن نہیں مل سکی۔ منتخب شہر استعمال ہوگا۔',
+    'err_mic_denied': 'بول کر پوچھنے کے لیے مائیک کی اجازت درکار ہے۔ آپ لکھ کر بھی پوچھ سکتے ہیں۔',
+    'err_voice_unavailable': 'آواز ابھی دستیاب نہیں۔ براہِ کرم سوال لکھیں۔',
+    'err_no_speech': 'کوئی آواز سنائی نہیں دی۔ دوبارہ کوشش کریں۔',
+    'err_upload_failed': 'تصویر اپ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+    'err_unsupported_image': 'یہ تصویر کی قسم قابلِ قبول نہیں۔',
+    'err_past_time': 'آنے والا وقت منتخب کریں',
+    'err_weather_unavailable': 'موسم ابھی دستیاب نہیں۔',
+    'err_conversation_full': 'یہ گفتگو بھر گئی ہے۔ نئی گفتگو شروع کریں۔',
+    'location_set': 'شہر: {city}',
+    'notif_permission_denied': 'نوٹیفکیشنز بند ہیں۔ یاددہانیوں کے لیے فون سیٹنگز میں اجازت دیں۔',
     'err_invalid_otp': 'غلط کوڈ۔ چیک کر کے دوبارہ کوشش کریں۔',
     'err_otp_send': 'کوڈ نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔',
     'err_restricted_species': 'یہ محفوظ جانور لگتا ہے۔ اس کا اشتہار آنگن پر نہیں دیا جا سکتا۔',
@@ -453,6 +513,13 @@ extension L10nX on BuildContext {
   bool get isUrdu => lang == 'ur';
 
   String tr(String key) => AppStrings.of(lang, key);
+
+  /// User-facing message for an error (AppException code → `err_<code>`).
+  String trError(Object error) {
+    final code = error is AppException ? error.code : null;
+    if (code != null && AppStrings.has('err_$code')) return tr('err_$code');
+    return tr('error_message');
+  }
 
   /// Translate with {placeholders}.
   String trf(String key, Map<String, String> params) {

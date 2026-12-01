@@ -180,7 +180,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
       photos: List.of(_photos),
       status: status,
       type: _type,
-      sellerId: base?.sellerId ?? MockIds.currentUser,
+      sellerId: base?.sellerId ?? user.id,
       sellerName: user.name,
       sellerPhone: user.phone,
       sellerSince: user.createdAt,
@@ -204,10 +204,8 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
       } else {
         context.pushReplacement(Routes.myListings);
       }
-    } on AppException catch (e) {
-      if (mounted) showSnack(context, context.tr('err_${e.code}'), error: true);
-    } catch (_) {
-      if (mounted) showSnack(context, context.tr('error_message'), error: true);
+    } catch (e) {
+      if (mounted) showSnack(context, context.trError(e), error: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -274,8 +272,10 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
         ),
       );
       if (use == true) setState(() => _desc.text = text);
-    } catch (_) {
-      if (mounted) showSnack(context, context.tr('err_ai_unavailable'), error: true);
+    } catch (e) {
+      if (mounted) {
+        showSnack(context, e is AppException && e.code != 'server_error' ? context.trError(e) : context.tr('err_ai_unavailable'), error: true);
+      }
     } finally {
       if (mounted) setState(() => _aiBusy = false);
     }

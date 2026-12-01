@@ -50,7 +50,7 @@ async function sendPush(tokens, { title, body, data = {} }) {
     tokens,
     notification: { title, body },
     data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])),
-    android: { priority: 'high', notification: { channelId: 'aangan_default' } },
+    android: { priority: 'high' },
   });
   const invalid = [];
   res.responses.forEach((r, i) => {

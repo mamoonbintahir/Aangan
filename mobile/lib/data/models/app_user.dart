@@ -10,6 +10,7 @@ class AppUser {
     this.onboardingDone = false,
     this.locationAllowed = false,
     this.createdAt,
+    this.language,
   });
 
   final String id;
@@ -20,6 +21,7 @@ class AppUser {
   final bool onboardingDone;
   final bool locationAllowed;
   final DateTime? createdAt;
+  final String? language; // 'en' | 'ur'
 
   String get firstName => name.trim().split(' ').first;
 
@@ -29,6 +31,7 @@ class AppUser {
     Interest? interest,
     bool? onboardingDone,
     bool? locationAllowed,
+    String? language,
   }) {
     return AppUser(
       id: id,
@@ -39,6 +42,7 @@ class AppUser {
       onboardingDone: onboardingDone ?? this.onboardingDone,
       locationAllowed: locationAllowed ?? this.locationAllowed,
       createdAt: createdAt,
+      language: language ?? this.language,
     );
   }
 
@@ -51,11 +55,12 @@ class AppUser {
         'onboardingDone': onboardingDone,
         'locationAllowed': locationAllowed,
         'createdAt': createdAt?.toIso8601String(),
+        'language': language,
       };
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
         id: j['id'] as String,
-        phone: j['phone'] as String,
+        phone: (j['phone'] as String?) ?? '',
         name: (j['name'] as String?) ?? '',
         city: j['city'] as String?,
         interest: Interest.values
@@ -66,5 +71,6 @@ class AppUser {
         createdAt: j['createdAt'] == null
             ? null
             : DateTime.tryParse(j['createdAt'] as String),
+        language: j['language'] as String?,
       );
 }

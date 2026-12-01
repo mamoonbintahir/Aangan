@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/state_views.dart';
 import '../../data/providers.dart';
 
 class NotificationPrefs {
@@ -12,8 +13,7 @@ class NotificationPrefs {
   final bool market;
 }
 
-/// Stored locally now; Phase 4 syncs to the user profile on the backend
-/// so the server only sends what the user allowed.
+/// Stored locally and synced to the backend, which only sends what the user allowed.
 class NotificationPrefsController extends Notifier<NotificationPrefs> {
   static const _prefix = 'notif.';
 
@@ -27,13 +27,21 @@ class NotificationPrefsController extends Notifier<NotificationPrefs> {
     );
   }
 
-  Future<void> set(String key, bool value) async {
+  /// Returns false if the phone blocks notifications.
+  Future<bool> set(String key, bool value) async {
     await ref.read(sharedPrefsProvider).setBool('$_prefix$key', value);
     state = NotificationPrefs(
       reminders: key == 'reminders' ? value : state.reminders,
       weather: key == 'weather' ? value : state.weather,
       market: key == 'market' ? value : state.market,
     );
+    try {
+      await ref.read(authRepositoryProvider).updateNotificationPrefs({key: value});
+    } catch (_) {
+      // Kept locally; synced next time.
+    }
+    if (value) return ref.read(pushServiceProvider).requestPermission();
+    return true;
   }
 }
 
@@ -42,6 +50,11 @@ final notificationPrefsProvider =
 
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
+
+  Future<void> _set(BuildContext context, NotificationPrefsController c, String key, bool v) async {
+    final ok = await c.set(key, v);
+    if (!ok && context.mounted) showSnack(context, context.tr('notif_permission_denied'), error: true);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,19 +73,19 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   title: Text(context.tr('notif_reminders')),
                   subtitle: Text(context.tr('notif_reminders_sub')),
                   value: prefs.reminders,
-                  onChanged: (v) => c.set('reminders', v),
+                  onChanged: (v) => _set(context, c, 'reminders', v),
                 ),
                 SwitchListTile(
                   title: Text(context.tr('notif_weather')),
                   subtitle: Text(context.tr('notif_weather_sub')),
                   value: prefs.weather,
-                  onChanged: (v) => c.set('weather', v),
+                  onChanged: (v) => _set(context, c, 'weather', v),
                 ),
                 SwitchListTile(
                   title: Text(context.tr('notif_market')),
                   subtitle: Text(context.tr('notif_market_sub')),
                   value: prefs.market,
-                  onChanged: (v) => c.set('market', v),
+                  onChanged: (v) => _set(context, c, 'market', v),
                 ),
               ],
             ),

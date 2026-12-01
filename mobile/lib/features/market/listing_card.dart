@@ -38,8 +38,9 @@ class ListingCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: 1.15,
+              // The image takes the remaining height, so the card never overflows
+              // whatever the screen width or the user's font size.
+              Expanded(
                 child: Stack(
                   fit: StackFit.expand,
                   children: [

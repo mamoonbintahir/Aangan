@@ -13,7 +13,7 @@ class MockAuthRepository implements AuthRepository {
   String? _pendingPhone;
 
   @override
-  Future<String> sendOtp(String phoneE164) async {
+  Future<String> sendOtp(String phoneE164, {bool resend = false, void Function(AppUser user)? onAutoVerified}) async {
     await mockLatency(700);
     _pendingPhone = phoneE164;
     return 'mock-verification';
@@ -35,6 +35,15 @@ class MockAuthRepository implements AuthRepository {
     await mockLatency(300);
     return user;
   }
+
+  @override
+  Future<AppUser?> fetchCurrentUser() async => null;
+
+  @override
+  Future<void> updateNotificationPrefs(Map<String, bool> prefs) async {}
+
+  @override
+  Future<String?> idToken() async => null;
 
   @override
   Future<void> logout() => mockLatency(200);
@@ -270,6 +279,11 @@ class MockReminderRepository implements ReminderRepository {
     await mockLatency(200);
     _items.removeWhere((r) => r.id == id);
   }
+}
+
+class MockCatalogRepository implements CatalogRepository {
+  @override
+  Future<List<AnimalCategory>> categories() async => const [];
 }
 
 class MockWeatherRepository implements WeatherRepository {

@@ -151,11 +151,15 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
     try {
       await ref.read(reminderRepositoryProvider).save(r);
       ref.invalidate(remindersProvider);
-      if (mounted) Navigator.of(context).pop();
-    } catch (_) {
+      // Ask for notification permission now that the user wants a reminder.
+      final allowed = await ref.read(pushServiceProvider).requestPermission();
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      if (!allowed) showSnack(context, context.tr('notif_permission_denied'), error: true);
+    } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        showSnack(context, context.tr('error_message'), error: true);
+        showSnack(context, context.trError(e), error: true);
       }
     }
   }

@@ -180,7 +180,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
         const spacing = 12.0;
         final cols = constraints.maxWidth >= 600 ? 3 : 2;
         final w = (constraints.maxWidth - 32 - spacing * (cols - 1)) / cols;
-        final textBlock = MediaQuery.textScalerOf(context).scale(98);
+        final textBlock = MediaQuery.textScalerOf(context).scale(112);
         return CustomScrollView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),

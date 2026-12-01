@@ -11,6 +11,7 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/form_widgets.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/providers.dart';
+import 'session_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -35,11 +36,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final phone = PkPhone.normalize(_phone.text)!;
     setState(() => _loading = true);
     try {
-      await ref.read(authRepositoryProvider).sendOtp(phone);
+      await ref.read(authRepositoryProvider).sendOtp(
+            phone,
+            onAutoVerified: (user) => ref.read(sessionProvider.notifier).signIn(user),
+          );
       if (!mounted) return;
       context.push(Routes.otp, extra: phone);
-    } catch (_) {
-      if (mounted) showSnack(context, context.tr('err_otp_send'), error: true);
+    } catch (e) {
+      if (mounted) showSnack(context, context.trError(e) == context.tr('error_message') ? context.tr('err_otp_send') : context.trError(e), error: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

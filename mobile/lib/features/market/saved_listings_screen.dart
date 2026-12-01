@@ -37,7 +37,7 @@ class SavedListingsScreen extends ConsumerWidget {
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                mainAxisExtent: w / 1.15 + MediaQuery.textScalerOf(context).scale(98),
+                mainAxisExtent: w / 1.15 + MediaQuery.textScalerOf(context).scale(112),
               ),
               itemCount: list.length,
               itemBuilder: (_, i) => ListingCard(listing: list[i]),

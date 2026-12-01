@@ -1,4 +1,5 @@
 import '../catalog.dart';
+import 'json_utils.dart';
 
 enum ListingStatus { draft, active, sold }
 
@@ -50,6 +51,51 @@ class Listing {
 
   /// No seller verification exists in V1 — never show a "verified" badge.
   bool get sellerVerified => false;
+
+  /// True for listings not yet stored on the server.
+  bool get isNew => id.startsWith('new_');
+
+  factory Listing.fromJson(Map<String, dynamic> j) {
+    final seller = asMap(j['seller']);
+    return Listing(
+      id: j['id'] as String,
+      title: (j['title'] as String?) ?? '',
+      categoryId: (j['categoryKey'] as String?) ?? '',
+      breed: str(j['breed']),
+      age: str(j['age']),
+      quantity: toInt(j['quantity'], 1),
+      price: toInt(j['price']),
+      city: (j['city'] as String?) ?? '',
+      description: (j['description'] as String?) ?? '',
+      photos: strList(j['photos']),
+      status: switch (j['status']) {
+        'draft' => ListingStatus.draft,
+        'sold' => ListingStatus.sold,
+        _ => ListingStatus.active,
+      },
+      type: j['type'] == 'wanted' ? ListingType.wanted : ListingType.sale,
+      sellerId: (seller['id'] as String?) ?? '',
+      sellerName: (seller['name'] as String?) ?? '',
+      sellerPhone: (seller['phone'] as String?) ?? '',
+      sellerSince: parseDate(seller['since']),
+      createdAt: parseDate(j['publishedAt']) ?? parseDate(j['createdAt']) ?? DateTime.now(),
+    );
+  }
+
+  /// Body for POST/PATCH /listings.
+  Map<String, dynamic> toApi() => compact({
+        'title': title,
+        'categoryKey': categoryId,
+        'breed': breed,
+        'age': age,
+        'quantity': quantity,
+        'price': price > 0 ? price : null,
+        'city': city.isEmpty ? null : city,
+        'description': description,
+        'photos': photos,
+        'type': type.name,
+        'status': status == ListingStatus.draft ? 'draft' : 'active',
+      });
 
   Listing copyWith({
     String? title,

@@ -6,11 +6,22 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/session_controller.dart';
 
-class AanganApp extends ConsumerWidget {
+class AanganApp extends ConsumerStatefulWidget {
   const AanganApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AanganApp> createState() => _AanganAppState();
+}
+
+class _AanganAppState extends ConsumerState<AanganApp> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(sessionProvider.notifier).bootstrap());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final lang = ref.watch(sessionProvider.select((s) => s.languageCode));
     return MaterialApp.router(

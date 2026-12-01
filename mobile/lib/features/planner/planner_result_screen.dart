@@ -66,10 +66,13 @@ class _ResultState extends ConsumerState<_Result> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      await ref.read(plannerRepositoryProvider).save(_design);
+      final stored = await ref.read(plannerRepositoryProvider).save(_design);
       ref.invalidate(savedDesignsProvider);
       if (!mounted) return;
-      setState(() => _saved = true);
+      setState(() {
+        _design = stored;
+        _saved = true;
+      });
       showSnack(context, context.tr('design_saved'));
     } catch (_) {
       if (mounted) showSnack(context, context.tr('error_message'), error: true);
