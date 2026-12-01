@@ -1,0 +1,28 @@
+00:00 +0: loading /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart
+00:00 +0: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: PkPhone.normalize accepts common Pakistani formats
+00:00 +1: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: PkPhone.normalize rejects invalid numbers
+00:00 +2: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: PkPhone.normalize display and whatsapp formats
+00:00 +3: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: Validators otp
+00:00 +4: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: Validators name
+00:00 +5: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: Validators price
+00:00 +6: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: Validators dimension and optional dimension
+00:00 +7: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: Validators quantity
+00:00 +8: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: Fmt PKR formatting
+00:00 +9: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +10: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +11: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +12: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +13: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +14: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +15: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Marketplace search (mock) filters by city, group and price, sorts by price
+00:01 +16: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
+00:02 +17: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Marketplace search (mock) paginates
+00:02 +18: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Marketplace search (mock) paginates
+00:02 +19: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: AI safety (mock) detects urgent symptoms in English, Roman Urdu and Urdu
+00:02 +20: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: AI safety (mock) listing assistant never invents health or vaccination claims
+00:03 +21: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Reminders daily reminder rolls forward to the next occurrence
+00:03 +22: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Reminders one-off reminder in the past is done
+00:03 +23: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Weather tips heat, rain, cold and none
+00:03 +24: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Localisation every English key has an Urdu translation
+00:03 +25: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Localisation falls back to English, then to the key
+00:03 +26: All tests passed!
