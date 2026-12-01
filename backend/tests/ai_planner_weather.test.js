@@ -36,6 +36,30 @@ describe('weather', () => {
     restore();
   });
 
+  test('falls back to MET Norway when Open-Meteo fails', async () => {
+    const t0 = '2026-06-01T00:00:00Z';
+    const series = Array.from({ length: 30 }, (_, i) => ({
+      time: new Date(Date.parse(t0) + i * 6 * 3600000).toISOString(),
+      data: {
+        instant: { details: { air_temperature: 30 + (i % 4) * 3, relative_humidity: 40 } },
+        next_6_hours: { summary: { symbol_code: i === 5 ? 'rainshowers_day' : 'clearsky_day' } },
+      },
+    }));
+    const restore = mockFetch((url, init) => {
+      if (url.includes('open-meteo')) return { status: 503 };
+      if (url.includes('met.no')) {
+        expect(init.headers['User-Agent']).toMatch(/Aangan/);
+        return { json: { properties: { timeseries: series } } };
+      }
+      return { status: 404 };
+    });
+    const res = await api().get('/api/v1/weather').query({ city: 'Lahore' }).set(auth(U)).expect(200);
+    restore();
+    expect(res.body.data).toMatchObject({ city: 'Lahore', source: 'met.no', tempC: 30 });
+    expect(res.body.data.days.length).toBeGreaterThan(3);
+    expect(res.body.data.days.some((d) => d.condition === 'rain')).toBe(true);
+  });
+
   test('serves stale cache when provider fails, 503 when nothing cached', async () => {
     await WeatherCache.updateOne({ city: 'Multan' }, { fetchedAt: new Date(0) });
     const restore = mockFetch(() => new Error('network down'));

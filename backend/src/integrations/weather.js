@@ -25,6 +25,59 @@ function tipFor(info) {
   return null;
 }
 
+const UA = `Aangan/1.0 (${env.supportEmail})`;
+
+/** MET Norway symbol code → app condition. */
+function mapMetSymbol(code = '', minC) {
+  if (code.includes('thunder')) return 'storm';
+  if (code.includes('snow') || code.includes('sleet')) return 'cold';
+  if (code.includes('rain')) return 'rain';
+  if (code.includes('fog')) return 'fog';
+  if (code.startsWith('cloudy')) return 'cloudy';
+  if (code.startsWith('partlycloudy') || code.startsWith('fair')) return 'partlyCloudy';
+  if (code.startsWith('clearsky')) return minC !== undefined && minC <= 3 ? 'cold' : 'sunny';
+  return 'partlyCloudy';
+}
+
+/** Fallback provider: MET Norway (free, no key, requires a User-Agent). */
+async function fetchMetNo(city) {
+  const url = `${env.weatherFallbackUrl}?lat=${city.lat}&lon=${city.lon}`;
+  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`metno_http_${res.status}`);
+  const j = await res.json();
+  const series = j.properties?.timeseries || [];
+  if (!series.length) throw new Error('metno_empty');
+  // Group by Pakistan local date (UTC+5).
+  const byDay = new Map();
+  for (const t of series) {
+    const date = new Date(new Date(t.time).getTime() + 5 * 3600000).toISOString().slice(0, 10);
+    const temp = t.data?.instant?.details?.air_temperature;
+    const sym = t.data?.next_6_hours?.summary?.symbol_code || t.data?.next_1_hours?.summary?.symbol_code;
+    if (typeof temp !== 'number') continue;
+    const d = byDay.get(date) || { temps: [], symbols: [] };
+    d.temps.push(temp);
+    if (sym) d.symbols.push(sym);
+    byDay.set(date, d);
+  }
+  const days = [...byDay.entries()].slice(0, 7).map(([date, d]) => {
+    const minC = Math.round(Math.min(...d.temps));
+    const worst = d.symbols.find((s) => /thunder|rain|snow|sleet/.test(s)) || d.symbols[Math.floor(d.symbols.length / 2)] || '';
+    return { date, minC, maxC: Math.round(Math.max(...d.temps)), condition: mapMetSymbol(worst, minC) };
+  });
+  const now = series[0].data;
+  const info = {
+    city: city.name,
+    tempC: Math.round(now.instant.details.air_temperature),
+    humidity: Math.round(now.instant.details.relative_humidity ?? 0),
+    condition: mapMetSymbol(now.next_1_hours?.summary?.symbol_code || now.next_6_hours?.summary?.symbol_code, days[0]?.minC),
+    days,
+    updatedAt: new Date().toISOString(),
+    source: 'met.no',
+  };
+  info.tip = tipFor(info);
+  return info;
+}
+
 async function fetchOpenMeteo(city) {
   const url = new URL(env.weatherBaseUrl);
   url.search = new URLSearchParams({
@@ -35,7 +88,7 @@ async function fetchOpenMeteo(city) {
     timezone: 'Asia/Karachi',
     forecast_days: '7',
   }).toString();
-  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error(`weather_http_${res.status}`);
   const j = await res.json();
   const days = j.daily.time.map((date, i) => {
@@ -67,15 +120,17 @@ async function getWeather(cityName) {
   const cached = await WeatherCache.findOne({ city: city.name }).lean();
   const fresh = cached && Date.now() - new Date(cached.fetchedAt).getTime() < env.weatherCacheMinutes * 60000;
   if (fresh) return cached.data;
-  try {
-    const data = await fetchOpenMeteo(city);
-    await WeatherCache.updateOne({ city: city.name }, { data, fetchedAt: new Date() }, { upsert: true });
-    return data;
-  } catch (err) {
-    logger.warn({ err: err.message, city: city.name }, 'Weather provider failed');
-    if (cached) return { ...cached.data, stale: true };
-    throw errors.unavailable('weather_unavailable', 'Weather is not available right now');
+  for (const provider of [fetchOpenMeteo, fetchMetNo]) {
+    try {
+      const data = await provider(city);
+      await WeatherCache.updateOne({ city: city.name }, { data, fetchedAt: new Date() }, { upsert: true });
+      return data;
+    } catch (err) {
+      logger.warn({ err: err.message, city: city.name, provider: provider.name }, 'Weather provider failed');
+    }
   }
+  if (cached) return { ...cached.data, stale: true };
+  throw errors.unavailable('weather_unavailable', 'Weather is not available right now');
 }
 
-module.exports = { getWeather, mapCode, tipFor };
+module.exports = { getWeather, mapCode, mapMetSymbol, tipFor };
