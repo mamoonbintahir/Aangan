@@ -1,0 +1,11 @@
+00:00 +0: loading /home/runner/work/Aangan/Aangan/mobile/integration_api/api_contract_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: auth: wrong OTP rejected, sign-in and profile
+00:00 +1: catalog from server
+00:00 +2: marketplace: publish with photo upload, search, save, report, sold
+00:00 +3: my animals and reminders (private)
+00:00 +4: AI conversation, listing assistant and voice availability
+00:00 +5: space planner and weather
+00:21 +6: account deletion
+00:21 +7: (tearDownAll)
+00:21 +7: All tests passed!

@@ -1,0 +1,59 @@
+
+> aangan-backend@1.0.0 start
+> node src/server.js
+
+{"level":30,"time":1796131929527,"pid":3034,"hostname":"ip-10-0-139-85","db":"aangan_e2e","msg":"MongoDB connected"}
+{"level":30,"time":1796131929665,"pid":3034,"hostname":"ip-10-0-139-85","port":4000,"env":"development","auth":"dev","msg":"Aangan API listening"}
+{"level":30,"time":1796131941203,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/auth/session"},"res":{"statusCode":200},"responseTime":12,"msg":"request completed"}
+{"level":30,"time":1796131941218,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"PATCH","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1796131941229,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/auth/session"},"res":{"statusCode":200},"responseTime":6,"msg":"request completed"}
+{"level":30,"time":1796131941235,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"PATCH","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941239,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":2,"msg":"request completed"}
+{"level":30,"time":1796131941245,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"PATCH","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941255,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/catalog"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941268,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":2,"msg":"request completed"}
+{"level":30,"time":1796131941282,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/uploads/image"},"res":{"statusCode":201},"responseTime":6,"msg":"request completed"}
+{"level":30,"time":1796131941299,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/listings"},"res":{"statusCode":201},"responseTime":14,"msg":"request completed"}
+{"level":30,"time":1796131941306,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/listings"},"res":{"statusCode":400},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941318,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/listings"},"res":{"statusCode":200},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1796131941325,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/listings"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941332,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/listings/6b0ecc65db370762d63fb9ca"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941337,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/saved/ids"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941343,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"PUT","url":"/api/v1/saved/6b0ecc65db370762d63fb9ca"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941349,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/saved"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941354,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"DELETE","url":"/api/v1/saved/6b0ecc65db370762d63fb9ca"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941361,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/listings/6b0ecc65db370762d63fb9ca/report"},"res":{"statusCode":201},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941367,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/listings/recommended"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941376,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"PATCH","url":"/api/v1/listings/6b0ecc65db370762d63fb9ca"},"res":{"statusCode":200},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1796131941383,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/listings/6b0ecc65db370762d63fb9ca/sold"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941388,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/listings/mine"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941396,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/listings"},"res":{"statusCode":201},"responseTime":6,"msg":"request completed"}
+{"level":30,"time":1796131941403,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"DELETE","url":"/api/v1/listings/6b0ecc65db370762d63fba00"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941412,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/uploads/image"},"res":{"statusCode":201},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941419,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/animals"},"res":{"statusCode":201},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941426,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"PATCH","url":"/api/v1/animals/6b0ecc65db370762d63fba0a"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941430,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/animals/6b0ecc65db370762d63fba0a"},"res":{"statusCode":404},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941436,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/reminders"},"res":{"statusCode":201},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941443,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"PATCH","url":"/api/v1/reminders/6b0ecc65db370762d63fba14"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941447,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/reminders"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941452,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"DELETE","url":"/api/v1/reminders/6b0ecc65db370762d63fba14"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941461,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/ai/conversations"},"res":{"statusCode":201},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1796131941466,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/uploads/image"},"res":{"statusCode":201},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941475,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/ai/conversations/6b0ecc65db370762d63fba20/messages"},"res":{"statusCode":200},"responseTime":8,"msg":"request completed"}
+{"level":30,"time":1796131941481,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/ai/conversations"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131941486,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/ai/listing-assistant"},"res":{"statusCode":200},"responseTime":2,"msg":"request completed"}
+{"level":30,"time":1796131941491,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/ai/speech"},"res":{"statusCode":503},"err":{"type":"Error","message":"failed with status code 503","stack":"Error: failed with status code 503\n    at onResFinished (/home/runner/work/Aangan/Aangan/backend/node_modules/pino-http/logger.js:115:39)\n    at ServerResponse.onResponseComplete (/home/runner/work/Aangan/Aangan/backend/node_modules/pino-http/logger.js:178:14)\n    at ServerResponse.emit (node:events:531:35)\n    at onFinish (node:_http_outgoing:1084:10)\n    at callback (node:internal/streams/writable:766:21)\n    at afterWrite (node:internal/streams/writable:710:5)\n    at afterWriteTick (node:internal/streams/writable:696:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:88:21)"},"responseTime":1,"msg":"request errored"}
+{"level":30,"time":1796131941496,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"DELETE","url":"/api/v1/ai/conversations/6b0ecc65db370762d63fba20"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131941499,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/ai/conversations/6b0ecc65db370762d63fba20"},"res":{"statusCode":404},"responseTime":2,"msg":"request completed"}
+{"level":40,"time":1796131951513,"pid":3034,"hostname":"ip-10-0-139-85","err":"The operation was aborted due to timeout","city":"Multan","provider":"fetchOpenMeteo","msg":"Weather provider failed"}
+{"level":30,"time":1796131952286,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/planner/generate"},"res":{"statusCode":200},"responseTime":10781,"msg":"request completed"}
+{"level":30,"time":1796131952297,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"POST","url":"/api/v1/planner/designs"},"res":{"statusCode":201},"responseTime":6,"msg":"request completed"}
+{"level":30,"time":1796131952303,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/planner/designs"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":30,"time":1796131952310,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/planner/designs/6b0ecc70db370762d63fba3c"},"res":{"statusCode":200},"responseTime":4,"msg":"request completed"}
+{"level":30,"time":1796131952316,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"DELETE","url":"/api/v1/planner/designs/6b0ecc70db370762d63fba3c"},"res":{"statusCode":200},"responseTime":3,"msg":"request completed"}
+{"level":40,"time":1796131962321,"pid":3034,"hostname":"ip-10-0-139-85","err":"The operation was aborted due to timeout","city":"Lahore","provider":"fetchOpenMeteo","msg":"Weather provider failed"}
+{"level":30,"time":1796131962936,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"GET","url":"/api/v1/weather"},"res":{"statusCode":200},"responseTime":10618,"msg":"request completed"}
+{"level":30,"time":1796131962955,"pid":3034,"hostname":"ip-10-0-139-85","user":"6b0ecc65db370762d63fb9bc","msg":"Account deleted"}
+{"level":30,"time":1796131962955,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"DELETE","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":11,"msg":"request completed"}
+{"level":30,"time":1796131962967,"pid":3034,"hostname":"ip-10-0-139-85","user":"6b0ecc65db370762d63fb9b5","msg":"Account deleted"}
+{"level":30,"time":1796131962967,"pid":3034,"hostname":"ip-10-0-139-85","req":{"method":"DELETE","url":"/api/v1/me"},"res":{"statusCode":200},"responseTime":7,"msg":"request completed"}
