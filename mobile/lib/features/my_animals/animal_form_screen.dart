@@ -1,0 +1,320 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../core/l10n/app_strings.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatters.dart';
+import '../../core/utils/validators.dart';
+import '../../core/widgets/animal_avatar.dart';
+import '../../core/widgets/app_button.dart';
+import '../../core/widgets/form_widgets.dart';
+import '../../core/widgets/state_views.dart';
+import '../../data/catalog.dart';
+import '../../data/mock/mock_data.dart';
+import '../../data/models/animal.dart';
+import '../../data/providers.dart';
+import 'animal_providers.dart';
+
+/// Add or edit an animal / group. Only category is required.
+class AnimalFormScreen extends ConsumerStatefulWidget {
+  const AnimalFormScreen({super.key, this.animalId});
+
+  final String? animalId;
+
+  @override
+  ConsumerState<AnimalFormScreen> createState() => _AnimalFormScreenState();
+}
+
+class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _breed = TextEditingController();
+  final _age = TextEditingController();
+  final _qty = TextEditingController(text: '1');
+  final _notes = TextEditingController();
+  AnimalGroup _group = AnimalGroup.birds;
+  String? _categoryId;
+  String? _photo;
+  DateTime? _acquiredOn;
+  Animal? _existing;
+  bool _loading = false;
+  bool _saving = false;
+  bool _categoryError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.animalId != null) _load(widget.animalId!);
+  }
+
+  Future<void> _load(String id) async {
+    setState(() => _loading = true);
+    final a = await ref.read(animalRepositoryProvider).get(id);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (a == null) return;
+      _existing = a;
+      _group = a.category.group;
+      _categoryId = a.categoryId;
+      _name.text = a.name ?? '';
+      _breed.text = a.breed ?? '';
+      _age.text = a.age ?? '';
+      _qty.text = '${a.quantity}';
+      _notes.text = a.notes ?? '';
+      _photo = a.photo;
+      _acquiredOn = a.acquiredOn;
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_name, _breed, _age, _qty, _notes]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final f = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 80);
+      if (f != null && mounted) setState(() => _photo = f.path);
+    } catch (_) {
+      if (mounted) showSnack(context, context.tr('err_photo_permission'), error: true);
+    }
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _acquiredOn ?? now,
+      firstDate: DateTime(now.year - 30),
+      lastDate: now,
+    );
+    if (d != null) setState(() => _acquiredOn = d);
+  }
+
+  String? _opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
+  Future<void> _save() async {
+    final valid = _form.currentState!.validate();
+    setState(() => _categoryError = _categoryId == null);
+    if (!valid || _categoryId == null) return;
+    setState(() => _saving = true);
+    final animal = Animal(
+      id: _existing?.id ?? MockIds.next('a'),
+      categoryId: _categoryId!,
+      name: _opt(_name),
+      breed: _opt(_breed),
+      age: _opt(_age),
+      quantity: int.tryParse(_qty.text.trim()) ?? 1,
+      notes: _opt(_notes),
+      photo: _photo,
+      acquiredOn: _acquiredOn,
+      createdAt: _existing?.createdAt ?? DateTime.now(),
+    );
+    try {
+      await ref.read(animalRepositoryProvider).save(animal);
+      ref.invalidate(animalsProvider);
+      if (!mounted) return;
+      showSnack(context, context.tr('saved_ok'));
+      context.pop();
+    } catch (_) {
+      if (mounted) showSnack(context, context.tr('error_message'), error: true);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.lang;
+    if (_loading) return Scaffold(appBar: AppBar(), body: const LoadingView());
+    final cats = Catalog.ofGroup(_group);
+    final breeds = _categoryId == null ? const <String>[] : Catalog.byId(_categoryId!).breeds;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(context.tr(_existing == null ? 'add_animal' : 'edit_animal'))),
+      body: SafeArea(
+        child: Form(
+          key: _form,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // Photo
+              Center(
+                child: GestureDetector(
+                  onTap: () => showModalBottomSheet<void>(
+                    context: context,
+                    builder: (ctx) => SafeArea(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.photo_library_outlined),
+                            title: Text(ctx.tr('from_gallery')),
+                            onTap: () {
+                              Navigator.of(ctx).pop();
+                              _pickPhoto(ImageSource.gallery);
+                            },
+                          ),
+                          ListTile(
+                            leading: const Icon(Icons.photo_camera_outlined),
+                            title: Text(ctx.tr('take_photo')),
+                            onTap: () {
+                              Navigator.of(ctx).pop();
+                              _pickPhoto(ImageSource.camera);
+                            },
+                          ),
+                          if (_photo != null)
+                            ListTile(
+                              leading: const Icon(Icons.delete_outline, color: AppColors.error),
+                              title: Text(ctx.tr('remove_photo')),
+                              onTap: () {
+                                Navigator.of(ctx).pop();
+                                setState(() => _photo = null);
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  child: Stack(
+                    children: [
+                      AnimalAvatar(
+                        emoji: _categoryId == null ? '📷' : Catalog.byId(_categoryId!).emoji,
+                        seed: _categoryId ?? 'new',
+                        photo: _photo,
+                        size: 120,
+                        radius: 60,
+                        emojiSize: 48,
+                      ),
+                      const PositionedDirectional(
+                        bottom: 0,
+                        end: 0,
+                        child: CircleAvatar(
+                          radius: 18,
+                          backgroundColor: AppColors.forest,
+                          child: Icon(Icons.camera_alt, color: Colors.white, size: 18),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(context.tr('category'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              SegmentedButton<AnimalGroup>(
+                segments: [
+                  ButtonSegment(value: AnimalGroup.birds, label: Text('🦜 ${context.tr('birds')}')),
+                  ButtonSegment(value: AnimalGroup.livestock, label: Text('🐐 ${context.tr('livestock')}')),
+                ],
+                selected: {_group},
+                onSelectionChanged: (s) => setState(() {
+                  _group = s.first;
+                  _categoryId = null;
+                  _breed.clear();
+                }),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in cats)
+                    ChoiceChip(
+                      label: Text('${c.emoji} ${c.label(lang)}'),
+                      selected: _categoryId == c.id,
+                      onSelected: (_) => setState(() {
+                        _categoryId = c.id;
+                        _categoryError = false;
+                      }),
+                    ),
+                ],
+              ),
+              if (_categoryError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(context.tr('v_category'), style: const TextStyle(color: AppColors.error)),
+                ),
+              const SizedBox(height: 20),
+              AppTextField(
+                label: context.tr('name_optional'),
+                controller: _name,
+                hint: context.tr('animal_name_hint'),
+                maxLength: 40,
+              ),
+              const SizedBox(height: 8),
+              AppTextField(
+                label: context.tr('breed_optional'),
+                controller: _breed,
+                onChanged: (_) => setState(() {}),
+              ),
+              if (breeds.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final b in breeds)
+                      ChoiceChip(
+                        label: Text(b),
+                        selected: _breed.text == b,
+                        onSelected: (_) => setState(() => _breed.text = b),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 120,
+                    child: AppTextField(
+                      label: context.tr('quantity'),
+                      controller: _qty,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      validatorKey: Validators.quantity,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppTextField(
+                      label: context.tr('age_optional'),
+                      controller: _age,
+                      hint: context.tr('age_hint'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(context.tr('acquired_optional'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.event),
+                label: Text(_acquiredOn == null ? context.tr('select_date') : Fmt.date(_acquiredOn!)),
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: context.tr('notes_optional'),
+                controller: _notes,
+                maxLines: 3,
+                maxLength: 500,
+              ),
+              const SizedBox(height: 12),
+              AppButton(label: context.tr('save'), loading: _saving, onPressed: _save),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
