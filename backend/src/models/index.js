@@ -13,13 +13,87 @@ const animalSchema = new Schema(
     name: { type: String, trim: true, maxlength: 40 },
     photo: String,
     quantity: { type: Number, min: 1, max: 10000, default: 1 },
-    age: { type: String, trim: true, maxlength: 40 },
+    sex: { type: String, enum: ['male', 'female', 'mixed', 'unknown'], default: 'unknown' },
+    birthDate: Date, // exact or estimated from the age the owner entered
+    age: { type: String, trim: true, maxlength: 40 }, // legacy free text
     acquiredOn: Date,
     notes: { type: String, trim: true, maxlength: 2000 },
   },
   { timestamps: true },
 );
 toJsonPlugin(animalSchema);
+
+// --- Breeding records (births for livestock, clutches for birds) ---
+const breedingSchema = new Schema(
+  {
+    owner: ref('User'),
+    animal: ref('Animal'),
+    kind: { type: String, enum: ['birth', 'clutch'], required: true },
+    startDate: { type: Date, required: true }, // mating/insemination date, or laying/incubation start
+    method: { type: String, enum: ['natural', 'ai'], default: 'natural' }, // ai = artificial insemination (semen)
+    sireName: { type: String, trim: true, maxlength: 60 },
+    sireBreed: { type: String, trim: true, maxlength: 60 },
+    semenCode: { type: String, trim: true, maxlength: 60 },
+    eggs: { type: Number, min: 0, max: 40 },
+    expectedDate: Date,
+    expectedMin: Date,
+    expectedMax: Date,
+    status: { type: String, enum: ['expecting', 'done', 'failed'], default: 'expecting', index: true },
+    outcomeDate: Date,
+    youngCount: { type: Number, min: 0, max: 40 }, // born alive / hatched
+    males: { type: Number, min: 0, max: 40 },
+    females: { type: Number, min: 0, max: 40 },
+    photos: { type: [String], default: [], validate: (v) => v.length <= 6 },
+    notes: { type: String, trim: true, maxlength: 1000 },
+  },
+  { timestamps: true },
+);
+breedingSchema.index({ owner: 1, status: 1, expectedDate: 1 });
+toJsonPlugin(breedingSchema);
+
+// --- Community feed ---
+const postSchema = new Schema(
+  {
+    author: ref('User'),
+    text: { type: String, trim: true, maxlength: 2000, default: '' },
+    photos: { type: [String], default: [], validate: (v) => v.length <= 6 },
+    // Snapshot of a shared animal (the animal record itself stays private).
+    animal: {
+      name: String,
+      categoryKey: String,
+      breed: String,
+      sex: String,
+      birthDate: Date,
+      quantity: Number,
+      photo: String,
+      births: Number,
+      avgYoung: Number,
+      kind: String,
+    },
+    likeCount: { type: Number, default: 0 },
+    commentCount: { type: Number, default: 0 },
+    reportCount: { type: Number, default: 0 },
+    status: { type: String, enum: ['active', 'removed'], default: 'active', index: true },
+  },
+  { timestamps: true },
+);
+postSchema.index({ status: 1, createdAt: -1 });
+toJsonPlugin(postSchema);
+
+const postLikeSchema = new Schema({ post: ref('Post'), user: ref('User') }, { timestamps: true });
+postLikeSchema.index({ post: 1, user: 1 }, { unique: true });
+
+const commentSchema = new Schema(
+  {
+    post: ref('Post'),
+    author: ref('User'),
+    text: { type: String, required: true, trim: true, maxlength: 1000 },
+    status: { type: String, enum: ['active', 'removed'], default: 'active' },
+  },
+  { timestamps: true },
+);
+commentSchema.index({ post: 1, createdAt: 1 });
+toJsonPlugin(commentSchema);
 
 // --- Reminders (user-created only) ---
 const reminderSchema = new Schema(
@@ -60,7 +134,7 @@ toJsonPlugin(savedDesignSchema);
 const reportSchema = new Schema(
   {
     reporter: ref('User'),
-    targetType: { type: String, enum: ['listing', 'user'], required: true },
+    targetType: { type: String, enum: ['listing', 'user', 'post', 'comment'], required: true },
     targetId: { type: Schema.Types.ObjectId, required: true, index: true },
     reason: {
       type: String,
@@ -140,6 +214,7 @@ const categorySchema = new Schema(
     ur: { type: String, required: true },
     emoji: { type: String, default: '🐾' },
     breeds: { type: [String], default: [] },
+    reproDays: { type: Number, min: 1, max: 400 }, // gestation/incubation for admin-added categories
     active: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
   },
@@ -162,7 +237,7 @@ toJsonPlugin(feedbackSchema);
 const notificationSchema = new Schema(
   {
     user: ref('User'),
-    type: { type: String, enum: ['reminder', 'weather', 'market', 'system'], required: true },
+    type: { type: String, enum: ['reminder', 'weather', 'market', 'social', 'system'], required: true },
     title: String,
     body: String,
     data: Schema.Types.Mixed,
@@ -176,6 +251,10 @@ toJsonPlugin(notificationSchema);
 
 module.exports = {
   Animal: model('Animal', animalSchema),
+  Breeding: model('Breeding', breedingSchema),
+  Post: model('Post', postSchema),
+  PostLike: model('PostLike', postLikeSchema),
+  Comment: model('Comment', commentSchema),
   Reminder: model('Reminder', reminderSchema),
   SavedListing: model('SavedListing', savedListingSchema),
   SavedDesign: model('SavedDesign', savedDesignSchema),

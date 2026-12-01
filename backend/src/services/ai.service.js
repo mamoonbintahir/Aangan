@@ -1,5 +1,5 @@
 const { Knowledge, Category } = require('../models');
-const ai = require('../integrations/openai');
+const ai = require('../integrations/llm');
 const { getAiConfig } = require('./aiConfig');
 const { logger } = require('../utils/logger');
 

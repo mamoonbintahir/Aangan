@@ -157,6 +157,9 @@ const parseBody = (body) => (body?.status === 'draft' ? draftBody : listingBody)
 
 router.post('/listings', limits.writes, ah(async (req, res) => {
   const body = parseBody(req.body);
+  if (body.status === 'active' && !req.user.phone) {
+    throw errors.badRequest('phone_required', 'Add your mobile number in your profile so buyers can contact you');
+  }
   const cat = await checkListing(body, { publishing: body.status === 'active' });
   const l = await Listing.create({
     ...body,

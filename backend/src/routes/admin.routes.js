@@ -4,7 +4,7 @@ const { z } = require('zod');
 const User = require('../models/User');
 const Listing = require('../models/Listing');
 const Setting = require('../models/Setting');
-const { Report, Category, Knowledge, Feedback, Conversation, Animal } = require('../models');
+const { Report, Category, Knowledge, Feedback, Conversation, Animal, Post, Comment, Breeding } = require('../models');
 const { requireStaff, signStaffToken } = require('../middleware/auth');
 const { validate, patchOf, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors, paging, pageMeta } = require('../utils/http');
@@ -12,7 +12,7 @@ const { present } = require('./listings.routes');
 const { getAiConfig, setAiConfig } = require('../services/aiConfig');
 const { clearCatalogCache } = require('../services/catalog.service');
 const { getRestrictedKeywords, clearRestrictedCache } = require('../utils/restricted');
-const openai = require('../integrations/openai');
+const openai = require('../integrations/llm');
 
 const staff = requireStaff('admin', 'moderator');
 const adminOnly = requireStaff('admin');
@@ -32,6 +32,7 @@ router.get('/admin/me', staff, ah(async (req, res) => ok(res, { id: req.staff.id
 // ---------- Dashboard ----------
 router.get('/admin/stats', staff, ah(async (_req, res) => {
   const since = new Date(Date.now() - 7 * 86400000);
+  const [posts, breedingRecords] = await Promise.all([Post.countDocuments({ status: 'active' }), Breeding.estimatedDocumentCount()]);
   const [users, newUsers, activeListings, newListings, soldListings, openReports, animals, conversations, newFeedback] = await Promise.all([
     User.countDocuments({ role: 'user' }),
     User.countDocuments({ role: 'user', createdAt: { $gte: since } }),
@@ -49,7 +50,7 @@ router.get('/admin/stats', staff, ah(async (_req, res) => {
     { $sort: { count: -1 } },
   ]);
   ok(res, {
-    users, newUsers, activeListings, newListings, soldListings, openReports, animals, conversations, newFeedback,
+    users, newUsers, activeListings, newListings, soldListings, openReports, animals, conversations, newFeedback, posts, breedingRecords,
     listingsByCategory: byCategory.map((b) => ({ categoryKey: b._id, count: b.count })),
     aiConfigured: openai.isAiConfigured(),
   });
@@ -125,14 +126,22 @@ router.get('/admin/reports', staff, ah(async (req, res) => {
     Report.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('reporter', 'name phone').lean(),
     Report.countDocuments(filter),
   ]);
-  const listingIds = items.filter((r) => r.targetType === 'listing').map((r) => r.targetId);
-  const listings = await Listing.find({ _id: { $in: listingIds } }).select('title status categoryKey city price').lean();
-  const byId = new Map(listings.map((l) => [String(l._id), l]));
+  const ids = (t) => items.filter((r) => r.targetType === t).map((r) => r.targetId);
+  const [listings, posts, comments] = await Promise.all([
+    Listing.find({ _id: { $in: ids('listing') } }).select('title status categoryKey city price').lean(),
+    Post.find({ _id: { $in: ids('post') } }).select('text photos status').lean(),
+    Comment.find({ _id: { $in: ids('comment') } }).select('text status post').lean(),
+  ]);
+  const byId = new Map([
+    ...listings.map((l) => [String(l._id), l]),
+    ...posts.map((p) => [String(p._id), { title: (p.text || '(photo post)').slice(0, 120), status: p.status, photos: p.photos }]),
+    ...comments.map((c) => [String(c._id), { title: c.text.slice(0, 120), status: c.status }]),
+  ]);
   ok(res, items.map((r) => ({
     id: String(r._id),
     targetType: r.targetType,
     targetId: String(r.targetId),
-    target: r.targetType === 'listing' ? byId.get(String(r.targetId)) || null : null,
+    target: byId.get(String(r.targetId)) || null,
     reason: r.reason,
     details: r.details,
     status: r.status,
@@ -145,6 +154,7 @@ router.patch('/admin/reports/:id', staff, validId(), validate(z.object({
   status: z.enum(['actioned', 'dismissed']),
   resolution: z.string().trim().max(300).optional(),
   removeListing: z.boolean().optional(),
+  removeContent: z.boolean().optional(),
 })), ah(async (req, res) => {
   const r = await Report.findById(req.params.id);
   if (!r) throw errors.notFound('Report');
@@ -152,11 +162,40 @@ router.patch('/admin/reports/:id', staff, validId(), validate(z.object({
   r.resolution = req.body.resolution;
   r.resolvedBy = req.staff._id;
   await r.save();
-  if (req.body.removeListing && r.targetType === 'listing') {
-    await Listing.updateOne({ _id: r.targetId }, { status: 'removed', removedReason: `report:${r.reason}` });
+  const remove = req.body.removeListing || req.body.removeContent;
+  if (remove) {
+    if (r.targetType === 'listing') await Listing.updateOne({ _id: r.targetId }, { status: 'removed', removedReason: `report:${r.reason}` });
+    if (r.targetType === 'post') await Post.updateOne({ _id: r.targetId }, { status: 'removed' });
+    if (r.targetType === 'comment') {
+      const c = await Comment.findOneAndUpdate({ _id: r.targetId, status: 'active' }, { status: 'removed' });
+      if (c) await Post.updateOne({ _id: c.post, commentCount: { $gt: 0 } }, { $inc: { commentCount: -1 } });
+    }
     await Report.updateMany({ targetId: r.targetId, status: 'open' }, { status: 'actioned', resolvedBy: req.staff._id });
   }
   ok(res, { id: r.id, status: r.status });
+}));
+
+// ---------- Community posts ----------
+router.get('/admin/posts', staff, ah(async (req, res) => {
+  const { page, limit, skip } = paging(req.query);
+  const filter = {};
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.reported === 'true') filter.reportCount = { $gt: 0 };
+  const [items, total] = await Promise.all([
+    Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('author', 'name phone').lean(),
+    Post.countDocuments(filter),
+  ]);
+  ok(res, items.map((p) => ({
+    id: String(p._id), text: p.text, photos: p.photos, animal: p.animal?.categoryKey ? p.animal : null,
+    likeCount: p.likeCount, commentCount: p.commentCount, reportCount: p.reportCount, status: p.status, createdAt: p.createdAt,
+    author: p.author ? { name: p.author.name, phone: p.author.phone } : null,
+  })), pageMeta(page, limit, total));
+}));
+
+router.patch('/admin/posts/:id', staff, validId(), validate(z.object({ status: z.enum(['active', 'removed']) })), ah(async (req, res) => {
+  const p = await Post.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true });
+  if (!p) throw errors.notFound('Post');
+  ok(res, { id: p.id, status: p.status });
 }));
 
 // ---------- Categories & breeds ----------
@@ -167,6 +206,7 @@ const categoryBody = z.object({
   ur: z.string().trim().min(1).max(40),
   emoji: z.string().trim().max(8).default('🐾'),
   breeds: z.array(z.string().trim().min(1).max(60)).max(100).default([]),
+  reproDays: z.number().int().min(1).max(400).nullish(),
   active: z.boolean().default(true),
   order: z.number().int().min(0).max(1000).default(0),
 });

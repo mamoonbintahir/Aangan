@@ -6,11 +6,16 @@ const { requireUser } = require('../middleware/auth');
 const { validate, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors } = require('../utils/http');
 const aiService = require('../services/ai.service');
-const openai = require('../integrations/openai');
+const llm = require('../integrations/llm');
 const { getAiConfig } = require('../services/aiConfig');
 const { getWeather } = require('../integrations/weather');
 const { getCategory } = require('../services/catalog.service');
 const { logger } = require('../utils/logger');
+
+function guessAudioMime(name = '') {
+  const ext = name.split('.').pop().toLowerCase();
+  return { wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', webm: 'audio/webm', flac: 'audio/flac' }[ext] || 'audio/wav';
+}
 
 const audioUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
 
@@ -38,9 +43,13 @@ async function ownConv(req) {
 router.get('/ai/status', ah(async (_req, res) => {
   const cfg = await getAiConfig();
   ok(res, {
-    chat: cfg.enabled && openai.isAiConfigured(),
-    voice: cfg.voiceEnabled && openai.isAiConfigured(),
-    vision: cfg.visionEnabled && openai.isAiConfigured(),
+    provider: llm.provider(),
+    chat: cfg.enabled && llm.isAiConfigured(),
+    // Server speech-to-text (fallback when the phone has no Urdu recogniser).
+    voice: cfg.voiceEnabled && llm.isAiConfigured(),
+    // Server text-to-speech (OpenAI only); the app otherwise uses the phone's voice.
+    speech: cfg.voiceEnabled && llm.canSpeak(),
+    vision: cfg.visionEnabled && llm.isAiConfigured(),
   });
 }));
 
@@ -96,7 +105,9 @@ router.post('/ai/conversations/:id/messages', limits.ai, validId(), validate(mes
   if (req.user.city && /heat|hot|cold|rain|weather|garmi|sardi|barish|mausam|گرمی|سردی|بارش|موسم|shade|shelter|سایہ/i.test(req.body.text)) {
     try {
       const w = await getWeather(req.user.city);
-      weather = `${w.tempC}°C, ${w.condition}, next days max ${w.days.slice(0, 3).map((d) => d.maxC).join('/')}°C`;
+      weather = `${w.tempC}°C, humidity ${w.humidity}%, ${w.condition}, next days max ${w.days.slice(0, 3).map((d) => d.maxC).join('/')}°C`
+        + (w.thiMaxToday ? `, livestock THI ${w.thiMaxToday} (${w.heatStress} heat stress)` : '')
+        + `, season ${w.season}`;
     } catch {
       // optional
     }
@@ -125,11 +136,11 @@ router.post('/ai/conversations/:id/messages', limits.ai, validId(), validate(mes
 router.post('/ai/transcribe', limits.ai, audioUpload.single('file'), ah(async (req, res) => {
   if (!req.file) throw errors.badRequest('file_required', 'Attach audio in the "file" field');
   const cfg = await getAiConfig();
-  if (!cfg.voiceEnabled || !openai.isAiConfigured()) throw errors.unavailable('voice_unavailable', 'Voice is not available right now');
+  if (!cfg.voiceEnabled || !llm.isAiConfigured()) throw errors.unavailable('voice_unavailable', 'Voice is not available right now');
   const lang = req.query.lang === 'en' ? 'en' : 'ur';
   try {
-    const text = await openai.transcribe(req.file.buffer, {
-      mimeType: req.file.mimetype || 'audio/m4a',
+    const text = await llm.transcribe(req.file.buffer, {
+      mimeType: req.file.mimetype && req.file.mimetype !== 'application/octet-stream' ? req.file.mimetype : guessAudioMime(req.file.originalname),
       filename: req.file.originalname || 'audio.m4a',
       lang,
     });
@@ -145,9 +156,9 @@ router.post('/ai/transcribe', limits.ai, audioUpload.single('file'), ah(async (r
 /** Text-to-speech. Returns audio/mpeg. */
 router.post('/ai/speech', limits.ai, validate(z.object({ text: z.string().trim().min(1).max(4000), lang: z.enum(['en', 'ur']).optional() })), ah(async (req, res) => {
   const cfg = await getAiConfig();
-  if (!cfg.voiceEnabled || !openai.isAiConfigured()) throw errors.unavailable('voice_unavailable', 'Voice is not available right now');
+  if (!cfg.voiceEnabled || !llm.canSpeak()) throw errors.unavailable('voice_unavailable', 'Voice is not available right now');
   try {
-    const audio = await openai.speech(req.body.text, { lang: req.body.lang || req.user.language || 'ur' });
+    const audio = await llm.speech(req.body.text, { lang: req.body.lang || req.user.language || 'ur' });
     res.set('Content-Type', 'audio/mpeg');
     res.set('Cache-Control', 'private, max-age=3600');
     res.send(audio);

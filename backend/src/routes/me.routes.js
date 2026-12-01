@@ -2,11 +2,12 @@ const router = require('express').Router();
 const { z } = require('zod');
 const User = require('../models/User');
 const Listing = require('../models/Listing');
-const { Animal, Reminder, SavedListing, SavedDesign, Conversation, Report, Feedback, Notification } = require('../models');
+const { Animal, Reminder, SavedListing, SavedDesign, Conversation, Report, Feedback, Notification, Breeding, Post, PostLike, Comment } = require('../models');
 const { requireUser } = require('../middleware/auth');
 const { validate, limits } = require('../middleware/common');
 const { ok, created, ah } = require('../utils/http');
 const { cityByName } = require('../data/catalog');
+const { normalizePkPhone } = require('../utils/phone');
 const { deleteFirebaseUser } = require('../integrations/firebase');
 const { logger } = require('../utils/logger');
 
@@ -23,6 +24,11 @@ router.get('/me', ah(async (req, res) => ok(res, req.user.toJSON())));
 
 const profileSchema = z.object({
   name: z.string().trim().min(2).max(40).optional(),
+  phone: z.string().transform((p, ctx) => {
+    const n = normalizePkPhone(p);
+    if (!n) ctx.addIssue({ code: 'custom', message: 'Enter a valid Pakistani mobile number' });
+    return n || p;
+  }).optional(),
   city: z.string().trim().refine((c) => cityByName.has(c.toLowerCase()), 'Unsupported city').optional(),
   interest: z.enum(['birds', 'livestock', 'both']).optional(),
   language: z.enum(['en', 'ur']).optional(),
@@ -63,7 +69,19 @@ router.delete('/me/fcm-token', validate(z.object({ token: z.string().min(10).max
 router.delete('/me', ah(async (req, res) => {
   const id = req.user._id;
   const listingIds = (await Listing.find({ seller: id }).select('_id').lean()).map((l) => l._id);
+  const postIds = (await Post.find({ author: id }).select('_id').lean()).map((p) => p._id);
+  // Keep counters on other people's posts correct.
+  const likedPosts = (await PostLike.find({ user: id }).select('post').lean()).map((l) => l.post);
+  const commented = await Comment.aggregate([{ $match: { author: id } }, { $group: { _id: '$post', n: { $sum: 1 } } }]);
   await Promise.all([
+    Post.updateMany({ _id: { $in: likedPosts }, likeCount: { $gt: 0 } }, { $inc: { likeCount: -1 } }),
+    ...commented.map((c) => Post.updateOne({ _id: c._id }, { $inc: { commentCount: -c.n } })),
+  ]);
+  await Promise.all([
+    Breeding.deleteMany({ owner: id }),
+    Post.deleteMany({ author: id }),
+    PostLike.deleteMany({ $or: [{ user: id }, { post: { $in: postIds } }] }),
+    Comment.deleteMany({ $or: [{ author: id }, { post: { $in: postIds } }] }),
     Animal.deleteMany({ owner: id }),
     Reminder.deleteMany({ owner: id }),
     SavedListing.deleteMany({ $or: [{ user: id }, { listing: { $in: listingIds } }] }),

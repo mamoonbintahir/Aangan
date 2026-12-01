@@ -4,6 +4,7 @@ const { Reminder, Notification } = require('../models');
 const { sendPush, getFirebase } = require('../integrations/firebase');
 const { nextOccurrence } = require('../services/reminder.service');
 const { logger } = require('../utils/logger');
+const { env } = require('../config/env');
 
 /**
  * Sends push notifications for due reminders. Each reminder is claimed
@@ -39,9 +40,11 @@ async function dispatchDueReminders(now = new Date(), { push = sendPush } = {}) 
 
 function startJobs() {
   if (!getFirebase()) logger.warn('Firebase not configured: reminder notifications will be logged but not delivered');
-  cron.schedule('* * * * *', () => {
-    dispatchDueReminders().catch((err) => logger.error({ err: err.message }, 'Reminder job failed'));
-  });
+  if (env.reminderPush) {
+    cron.schedule('* * * * *', () => {
+      dispatchDueReminders().catch((err) => logger.error({ err: err.message }, 'Reminder job failed'));
+    });
+  }
   // 07:00 Pakistan time: opt-in weather alerts.
   cron.schedule('0 7 * * *', () => {
     require('./weatherAlerts').sendWeatherAlerts().catch((err) => logger.error({ err: err.message }, 'Weather alert job failed'));

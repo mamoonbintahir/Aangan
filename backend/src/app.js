@@ -12,7 +12,7 @@ const { env } = require('./config/env');
 const { logger } = require('./utils/logger');
 const { limits, notFoundHandler, errorHandler } = require('./middleware/common');
 const { usingCloudinary } = require('./integrations/storage');
-const { isAiConfigured } = require('./integrations/openai');
+const { isAiConfigured } = require('./integrations/llm');
 const { getFirebase } = require('./integrations/firebase');
 
 function createApp() {
@@ -64,6 +64,21 @@ function createApp() {
     app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'Aangan API' }));
   }
 
+  // Scheduled work for free hosting: an external free scheduler (cron-job.org)
+  // calls this URL. It also keeps a sleeping free instance awake.
+  app.post('/internal/cron/:task', async (req, res, next) => {
+    try {
+      if (!env.cronSecret || req.get('x-cron-secret') !== env.cronSecret) return res.status(404).end();
+      const result = {};
+      if (req.params.task === 'daily') result.weatherAlerts = await require('./jobs/weatherAlerts').sendWeatherAlerts();
+      else if (req.params.task === 'minute') result.reminders = env.reminderPush ? await require('./jobs/reminders').dispatchDueReminders() : 0;
+      else return res.status(404).end();
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // Locally stored uploads (only used when Cloudinary is not configured).
   if (!usingCloudinary()) {
     app.use('/uploads', express.static(path.resolve(env.uploadDir), { maxAge: '7d', index: false }));
@@ -77,6 +92,7 @@ function createApp() {
   api.use(require('./routes/listings.routes'));
   api.use(require('./routes/animals.routes'));
   api.use(require('./routes/ai.routes'));
+  api.use(require('./routes/feed.routes'));
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);

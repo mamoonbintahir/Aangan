@@ -4,7 +4,10 @@ const { toJsonPlugin } = require('./plugins');
 const userSchema = new Schema(
   {
     firebaseUid: { type: String, index: { unique: true, sparse: true } },
-    phone: { type: String, index: { unique: true, sparse: true } }, // E.164
+    // Contact number shown on listings (E.164). Entered by the user; with
+    // Google sign-in it is not SMS-verified.
+    phone: { type: String, index: true },
+    authEmail: { type: String, lowercase: true, trim: true }, // from Google sign-in, private
     name: { type: String, trim: true, maxlength: 40, default: '' },
     city: { type: String, trim: true, maxlength: 60 },
     interest: { type: String, enum: ['birds', 'livestock', 'both'] },
@@ -28,6 +31,6 @@ const userSchema = new Schema(
   { timestamps: true },
 );
 
-toJsonPlugin(userSchema, { hidden: ['passwordHash', 'fcmTokens', 'firebaseUid', 'blockedUsers'] });
+toJsonPlugin(userSchema, { hidden: ['passwordHash', 'fcmTokens', 'firebaseUid', 'blockedUsers', 'authEmail'] });
 
 module.exports = model('User', userSchema);

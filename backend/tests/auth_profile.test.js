@@ -1,4 +1,4 @@
-const { setup, teardown, api, auth, makeUser, listing } = require('./helpers');
+const { setup, teardown, api, auth, makeUser, listing, animal } = require('./helpers');
 const User = require('../src/models/User');
 const Listing = require('../src/models/Listing');
 const { Animal, Conversation } = require('../src/models');
@@ -81,6 +81,12 @@ describe('profile', () => {
     expect(u.fcmTokens).toContain('fcm-token-abcdefghijk');
   });
 
+  test('contact phone can be set and is normalised', async () => {
+    const res = await api().patch('/api/v1/me').set(auth('03001112233')).send({ phone: '0321 7654321' }).expect(200);
+    expect(res.body.data.phone).toBe('+923217654321');
+    await api().patch('/api/v1/me').set(auth('03001112233')).send({ phone: '12345' }).expect(400);
+  });
+
   test('feedback', async () => {
     await api().post('/api/v1/feedback').set(auth('03001112233')).send({ message: 'Great app!' }).expect(201);
   });
@@ -91,7 +97,7 @@ describe('account deletion', () => {
     const phone = '03007778888';
     await makeUser(phone);
     await api().post('/api/v1/listings').set(auth(phone)).send(listing()).expect(201);
-    await api().post('/api/v1/animals').set(auth(phone)).send({ categoryKey: 'parrots' }).expect(201);
+    await api().post('/api/v1/animals').set(auth(phone)).send(animal({ categoryKey: 'parrots' })).expect(201);
     const conv = await api().post('/api/v1/ai/conversations').set(auth(phone)).send({}).expect(201);
     expect(conv.body.data.id).toBeTruthy();
 

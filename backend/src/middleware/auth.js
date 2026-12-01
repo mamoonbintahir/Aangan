@@ -32,14 +32,17 @@ async function resolveIdentity(token) {
 }
 
 /** Finds or creates the user for a verified identity. */
-async function upsertUser({ uid, phone }) {
+async function upsertUser({ uid, phone, email, name }) {
   let user = await User.findOne({ firebaseUid: uid });
-  if (!user && phone) user = await User.findOne({ phone });
   if (!user) {
-    user = await User.create({ firebaseUid: uid, phone });
-  } else if (!user.firebaseUid || (phone && user.phone !== phone)) {
-    user.firebaseUid = uid;
-    if (phone) user.phone = phone;
+    user = await User.create({
+      firebaseUid: uid,
+      phone: phone || undefined,
+      authEmail: email || undefined,
+      name: (name || '').slice(0, 40),
+    });
+  } else if (phone && !user.phone) {
+    user.phone = phone; // verified phone from the token fills an empty contact number
     await user.save();
   }
   return user;

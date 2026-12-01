@@ -1,4 +1,4 @@
-const { setup, teardown, api, auth, makeUser } = require('./helpers');
+const { setup, teardown, api, auth, makeUser, yearsAgo } = require('./helpers');
 const { Reminder } = require('../src/models');
 const User = require('../src/models/User');
 const { dispatchDueReminders } = require('../src/jobs/reminders');
@@ -16,19 +16,26 @@ afterAll(teardown);
 describe('My Animals', () => {
   let id;
 
-  test('create with only category, then with all fields', async () => {
-    const a = await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'lovebirds' }).expect(201);
-    expect(a.body.data).toMatchObject({ categoryKey: 'lovebirds', quantity: 1 });
+  test('age (birth date) and sex are required', async () => {
+    await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'lovebirds' }).expect(400);
+    await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'lovebirds', sex: 'female' }).expect(400);
+    const future = new Date(Date.now() + 10 * 86400000).toISOString();
+    await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'lovebirds', sex: 'female', birthDate: future }).expect(400);
+  });
+
+  test('create minimal, then with all fields', async () => {
+    const a = await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'lovebirds', sex: 'female', birthDate: yearsAgo(1) }).expect(201);
+    expect(a.body.data).toMatchObject({ categoryKey: 'lovebirds', quantity: 1, sex: 'female' });
     const b = await api().post('/api/v1/animals').set(auth(OWNER)).send({
-      categoryKey: 'goats', breed: 'Beetal', name: 'Raja', quantity: 3, age: '1 year', acquiredOn: '2026-01-15', notes: 'Eats well',
+      categoryKey: 'goats', breed: 'Beetal', name: 'Raja', quantity: 3, sex: 'mixed', birthDate: yearsAgo(1.5), acquiredOn: '2026-01-15', notes: 'Eats well',
     }).expect(201);
     id = b.body.data.id;
     expect(b.body.data.owner).toBeTruthy();
   });
 
   test('validation', async () => {
-    await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'unicorns' }).expect(400);
-    await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'goats', quantity: 0 }).expect(400);
+    await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'unicorns', sex: 'female', birthDate: yearsAgo(1) }).expect(400);
+    await api().post('/api/v1/animals').set(auth(OWNER)).send({ categoryKey: 'goats', sex: 'female', birthDate: yearsAgo(1), quantity: 0 }).expect(400);
   });
 
   test('list, get and update own animals', async () => {

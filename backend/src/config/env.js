@@ -25,7 +25,11 @@ const env = {
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
   publicBaseUrl: process.env.PUBLIC_BASE_URL || '',
 
-  // AI
+  // AI — provider "gemini" (free tier) or "openai"; auto-detected from keys.
+  aiProvider: process.env.AI_PROVIDER || 'auto',
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+  geminiBaseUrl: process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta',
   openaiApiKey: process.env.OPENAI_API_KEY || '',
   openaiBaseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1',
   openaiChatModel: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
@@ -40,6 +44,11 @@ const env = {
   weatherCacheMinutes: Number(process.env.WEATHER_CACHE_MINUTES || 30),
 
   supportEmail: process.env.SUPPORT_EMAIL || 'support@aangan.app',
+
+  // Secret header value for /internal/cron/* (set the same in cron-job.org)
+  cronSecret: process.env.CRON_SECRET || '',
+  // Reminders are scheduled on the phone; server push for reminders is optional.
+  reminderPush: bool(process.env.REMINDER_PUSH, false),
 
   // Jobs
   enableJobs: bool(process.env.ENABLE_JOBS, process.env.NODE_ENV !== 'test'),

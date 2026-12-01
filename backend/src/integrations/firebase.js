@@ -26,7 +26,12 @@ async function verifyIdToken(token) {
   const fb = getFirebase();
   if (!fb) throw new Error('firebase_not_configured');
   const decoded = await fb.auth().verifyIdToken(token, true);
-  return { uid: decoded.uid, phone: decoded.phone_number || null };
+  return {
+    uid: decoded.uid,
+    phone: decoded.phone_number || null,
+    email: decoded.email || null,
+    name: decoded.name || null,
+  };
 }
 
 async function deleteFirebaseUser(uid) {

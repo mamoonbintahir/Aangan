@@ -1,4 +1,4 @@
-const ai = require('../integrations/openai');
+const ai = require('../integrations/llm');
 const { logger } = require('../utils/logger');
 
 const t = (lang, en, ur) => (lang === 'ur' ? ur : en);

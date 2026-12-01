@@ -1,6 +1,7 @@
 process.env.NODE_ENV = 'test';
 process.env.AUTH_MODE = 'dev';
 process.env.OPENAI_API_KEY = process.env.OPENAI_API_KEY_TEST || '';
+process.env.GEMINI_API_KEY = '';
 process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || require('path').join(require('os').tmpdir(), 'aangan-test-uploads');
 
 const mongoose = require('mongoose');
@@ -54,6 +55,8 @@ async function makeStaff(role = 'admin', email = `${role}@aangan.test`, password
 }
 
 const PHOTO = 'https://res.cloudinary.com/demo/image/upload/sample.jpg';
+const yearsAgo = (y) => new Date(Date.now() - y * 365.25 * 86400000).toISOString();
+const animal = (over = {}) => ({ categoryKey: 'goats', sex: 'female', birthDate: yearsAgo(2), ...over });
 
 const listing = (over = {}) => ({
   title: 'Beetal goat, healthy eater',
@@ -79,6 +82,7 @@ function mockFetch(handler) {
     return {
       ok: status >= 200 && status < 300,
       status,
+      headers: { get: () => null },
       json: async () => json,
       text: async () => (json ? JSON.stringify(json) : String(body || '')),
       arrayBuffer: async () => Buffer.from(body || 'ID3fake-mp3'),
@@ -89,4 +93,4 @@ function mockFetch(handler) {
   };
 }
 
-module.exports = { setup, teardown, api, auth, makeUser, makeStaff, listing, mockFetch, PHOTO };
+module.exports = { setup, teardown, api, auth, makeUser, makeStaff, listing, mockFetch, PHOTO, animal, yearsAgo };

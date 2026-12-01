@@ -1,4 +1,4 @@
-const { setup, teardown, api, auth, makeUser, mockFetch } = require('./helpers');
+const { setup, teardown, api, auth, makeUser, mockFetch, animal } = require('./helpers');
 const { env } = require('../src/config/env');
 const { WeatherCache } = require('../src/models');
 
@@ -152,7 +152,7 @@ describe('AI conversations', () => {
   });
 
   test('conversation linked to an animal passes animal context', async () => {
-    const a = await api().post('/api/v1/animals').set(auth(U)).send({ categoryKey: 'goats', breed: 'Beetal', quantity: 2 }).expect(201);
+    const a = await api().post('/api/v1/animals').set(auth(U)).send(animal({ breed: 'Beetal', quantity: 2, sex: 'mixed' })).expect(201);
     await api().post('/api/v1/ai/conversations').set(auth(STRANGER)).send({ animalId: a.body.data.id }).expect(400);
     const c = await api().post('/api/v1/ai/conversations').set(auth(U)).send({ animalId: a.body.data.id }).expect(201);
     env.openaiApiKey = 'sk-test';
@@ -184,7 +184,7 @@ describe('AI conversations', () => {
 
   test('status endpoint', async () => {
     const res = await api().get('/api/v1/ai/status').set(auth(U)).expect(200);
-    expect(res.body.data).toEqual({ chat: false, voice: false, vision: false });
+    expect(res.body.data).toEqual({ provider: null, chat: false, voice: false, speech: false, vision: false });
   });
 });
 
