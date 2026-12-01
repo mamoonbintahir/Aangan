@@ -10,7 +10,7 @@ import 'api_client.dart';
 /// Phone sign-in.
 ///  - Firebase mode (production): Firebase Phone Auth sends the SMS; the
 ///    Firebase ID token is sent to the backend on every request.
-///  - Dev mode (no Firebase config): token "dev:<phone>", OTP 123456 — only
+///  - Dev mode (no Firebase config): token `dev:<phone>`, OTP 123456 — only
 ///    accepted by a backend running with AUTH_MODE=dev.
 class ApiAuthRepository implements AuthRepository {
   ApiAuthRepository({required String baseUrl}) {

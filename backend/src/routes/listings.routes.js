@@ -3,7 +3,8 @@ const { z } = require('zod');
 const mongoose = require('mongoose');
 const Listing = require('../models/Listing');
 const User = require('../models/User');
-const { SavedListing, Report } = require('../models');
+const { SavedListing, Report, Notification } = require('../models');
+const { sendPush } = require('../integrations/firebase');
 const { requireUser } = require('../middleware/auth');
 const { validate, patchOf, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors, paging, pageMeta } = require('../utils/http');
@@ -224,11 +225,24 @@ router.get('/saved', ah(async (req, res) => {
 router.get('/saved/ids', ah(async (req, res) => ok(res, [...(await savedIdSet(req.user._id))])));
 
 router.put('/saved/:id', validId(), ah(async (req, res) => {
-  const exists = await Listing.exists({ _id: req.params.id, status: { $in: ['active', 'sold'] } });
-  if (!exists) throw errors.notFound('Listing');
-  await SavedListing.updateOne({ user: req.user._id, listing: req.params.id }, {}, { upsert: true });
+  const listing = await Listing.findOne({ _id: req.params.id, status: { $in: ['active', 'sold'] } }).select('seller title').lean();
+  if (!listing) throw errors.notFound('Listing');
+  const r = await SavedListing.updateOne({ user: req.user._id, listing: req.params.id }, {}, { upsert: true });
+  if (r.upsertedCount && String(listing.seller) !== String(req.user._id)) {
+    notifySellerOfSave(listing).catch(() => {}); // best effort, never blocks the request
+  }
   ok(res, { saved: true });
 }));
+
+/** "Someone saved your listing" — only for sellers who enabled marketplace updates. */
+async function notifySellerOfSave(listing) {
+  const seller = await User.findById(listing.seller).select('+fcmTokens notificationPrefs language status');
+  if (!seller || seller.status !== 'active' || !seller.notificationPrefs?.market || !seller.fcmTokens?.length) return;
+  const title = seller.language === 'en' ? 'Someone saved your listing' : 'کسی نے آپ کا اشتہار محفوظ کیا';
+  const { invalid } = await sendPush(seller.fcmTokens, { title, body: listing.title, data: { type: 'market', listingId: String(listing._id) } });
+  if (invalid.length) await User.updateOne({ _id: seller._id }, { $pull: { fcmTokens: { $in: invalid } } });
+  await Notification.create({ user: seller._id, type: 'market', title, body: listing.title, data: { listingId: String(listing._id) } });
+}
 
 router.delete('/saved/:id', validId(), ah(async (req, res) => {
   await SavedListing.deleteOne({ user: req.user._id, listing: req.params.id });

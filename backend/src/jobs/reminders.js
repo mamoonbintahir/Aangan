@@ -42,6 +42,10 @@ function startJobs() {
   cron.schedule('* * * * *', () => {
     dispatchDueReminders().catch((err) => logger.error({ err: err.message }, 'Reminder job failed'));
   });
+  // 07:00 Pakistan time: opt-in weather alerts.
+  cron.schedule('0 7 * * *', () => {
+    require('./weatherAlerts').sendWeatherAlerts().catch((err) => logger.error({ err: err.message }, 'Weather alert job failed'));
+  }, { timezone: 'Asia/Karachi' });
   logger.info('Background jobs started');
 }
 

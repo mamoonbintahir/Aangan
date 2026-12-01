@@ -75,6 +75,26 @@ describe('weather', () => {
   });
 });
 
+describe('weather alerts job', () => {
+  test('sends once per day, only to opted-in users in a city with a tip, in their language', async () => {
+    const User = require('../src/models/User');
+    const { sendWeatherAlerts } = require('../src/jobs/weatherAlerts');
+    await makeUser('03001231231', { city: 'Jacobabad', language: 'en', notificationPrefs: { weather: true } });
+    await makeUser('03001231232', { city: 'Jacobabad', notificationPrefs: { weather: false } });
+    await User.updateMany({ city: 'Jacobabad' }, { $set: { fcmTokens: ['tok-1234567890'] } });
+    const restore = mockFetch(() => ({ json: openMeteo(46) }));
+    const pushes = [];
+    const push = async (tokens, msg) => {
+      pushes.push(msg);
+      return { sent: 1, invalid: [] };
+    };
+    expect(await sendWeatherAlerts({ push })).toBe(1);
+    expect(pushes[0]).toMatchObject({ title: 'Hot days ahead', data: { type: 'weather', tip: 'heat' } });
+    expect(await sendWeatherAlerts({ push })).toBe(0); // not twice a day
+    restore();
+  });
+});
+
 describe('AI conversations', () => {
   let convId;
 

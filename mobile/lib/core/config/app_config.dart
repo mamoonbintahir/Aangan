@@ -20,7 +20,7 @@ class AppConfig {
   );
 
   // Firebase (phone auth + push). When empty, the app talks to a backend in
-  // AUTH_MODE=dev using "dev:<phone>" tokens and OTP 123456 (local testing only).
+  // AUTH_MODE=dev using `dev:<phone>` tokens and OTP 123456 (local testing only).
   static const String firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const String firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
   static const String firebaseSenderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
