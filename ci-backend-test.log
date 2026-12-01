@@ -1,0 +1,85 @@
+
+> aangan-backend@1.0.0 test
+> npm run lint && jest --runInBand
+
+
+> aangan-backend@1.0.0 lint
+> eslint src tests scripts
+
+FAIL tests/ai_planner_weather.test.js
+  ● AI conversations › works without an AI key (fallback) and flags urgent questions
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "fallback"
+    Received: undefined
+
+    [0m [90m 60 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m api()[33m.[39mpost([32m`/api/v1/ai/conversations/${convId}/messages`[39m)[33m.[39m[36mset[39m(auth([33mU[39m))
+     [90m 61 |[39m       [33m.[39msend({ text[33m:[39m [32m'My goat is bleeding from the leg'[39m[33m,[39m lang[33m:[39m [32m'en'[39m })[33m.[39mexpect([35m200[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 62 |[39m     expect(res[33m.[39mbody[33m.[39msource)[33m.[39mtoBe([32m'fallback'[39m)[33m;[39m
+     [90m    |[39m                             [31m[1m^[22m[39m
+     [90m 63 |[39m     [36mconst[39m msgs [33m=[39m res[33m.[39mbody[33m.[39mdata[33m.[39mconversation[33m.[39mmessages[33m;[39m
+     [90m 64 |[39m     expect(msgs)[33m.[39mtoHaveLength([35m2[39m)[33m;[39m
+     [90m 65 |[39m     expect(msgs[[35m1[39m])[33m.[39mtoMatchObject({ role[33m:[39m [32m'assistant'[39m[33m,[39m urgent[33m:[39m [36mtrue[39m })[33m;[39m[0m
+
+      at Object.toBe (tests/ai_planner_weather.test.js:62:29)
+
+  ● AI conversations › uses OpenAI when configured, sends safety prompt + history, parses [URGENT]
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ai"
+    Received: undefined
+
+    [0m [90m 81 |[39m       [33m.[39msend({ text[33m:[39m [32m'She also stopped eating'[39m[33m,[39m lang[33m:[39m [32m'en'[39m })[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m 82 |[39m     restore()[33m;[39m
+    [31m[1m>[22m[39m[90m 83 |[39m     expect(res[33m.[39mbody[33m.[39msource)[33m.[39mtoBe([32m'ai'[39m)[33m;[39m
+     [90m    |[39m                             [31m[1m^[22m[39m
+     [90m 84 |[39m     [36mconst[39m last [33m=[39m res[33m.[39mbody[33m.[39mdata[33m.[39mconversation[33m.[39mmessages[33m.[39mat([33m-[39m[35m1[39m)[33m;[39m
+     [90m 85 |[39m     expect(last)[33m.[39mtoMatchObject({ urgent[33m:[39m [36mtrue[39m[33m,[39m text[33m:[39m [32m'Please call a vet now. Keep her calm and in shade.'[39m })[33m;[39m
+     [90m 86 |[39m     expect(captured[33m.[39mmessages[[35m0[39m][33m.[39mrole)[33m.[39mtoBe([32m'system'[39m)[33m;[39m[0m
+
+      at Object.toBe (tests/ai_planner_weather.test.js:83:29)
+
+  ● AI conversations › provider failure falls back gracefully
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "fallback"
+    Received: undefined
+
+    [0m [90m  95 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m api()[33m.[39mpost([32m`/api/v1/ai/conversations/${convId}/messages`[39m)[33m.[39m[36mset[39m(auth([33mU[39m))[33m.[39msend({ text[33m:[39m [32m'What should I feed?'[39m })[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m  96 |[39m     restore()[33m;[39m
+    [31m[1m>[22m[39m[90m  97 |[39m     expect(res[33m.[39mbody[33m.[39msource)[33m.[39mtoBe([32m'fallback'[39m)[33m;[39m
+     [90m     |[39m                             [31m[1m^[22m[39m
+     [90m  98 |[39m   })[33m;[39m
+     [90m  99 |[39m
+     [90m 100 |[39m   test([32m'conversation list, privacy and delete'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.toBe (tests/ai_planner_weather.test.js:97:29)
+
+PASS tests/listings.test.js
+PASS tests/admin_uploads.test.js
+FAIL tests/animals_reminders.test.js
+  ● My Animals › reminders › dispatcher sends due reminders once and reschedules repeating ones
+
+    TypeError: Cannot read properties of null (reading 'getTime')
+
+    [0m [90m 85 |[39m       expect([36mawait[39m dispatchDueReminders([36mnew[39m [33mDate[39m()[33m,[39m { push }))[33m.[39mtoBe([35m0[39m)[33m;[39m
+     [90m 86 |[39m       [36mconst[39m r [33m=[39m [36mawait[39m [33mReminder[39m[33m.[39mfindById(rid)[33m;[39m
+    [31m[1m>[22m[39m[90m 87 |[39m       expect(r[33m.[39mnextRunAt[33m.[39mgetTime())[33m.[39mtoBeGreaterThan([33mDate[39m[33m.[39mnow())[33m;[39m
+     [90m    |[39m                          [31m[1m^[22m[39m
+     [90m 88 |[39m       [36mconst[39m u [33m=[39m [36mawait[39m [33mUser[39m[33m.[39mfindOne({ phone[33m:[39m [32m'+923005550000'[39m })[33m.[39mselect([32m'+fcmTokens'[39m)[33m;[39m
+     [90m 89 |[39m       expect(u[33m.[39mfcmTokens)[33m.[39mtoEqual([[32m'token-good-123456'[39m])[33m;[39m [90m// invalid token removed[39m
+     [90m 90 |[39m     })[33m;[39m[0m
+
+      at Object.getTime (tests/animals_reminders.test.js:87:26)
+
+PASS tests/unit.test.js
+PASS tests/auth_profile.test.js
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       4 failed, 95 passed, 99 total
+Snapshots:   0 total
+Time:        3.863 s
+Ran all test suites.
