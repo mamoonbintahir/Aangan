@@ -8,6 +8,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY src ./src
 COPY scripts ./scripts
 COPY docs ./docs
+COPY public ./public
 
 USER node
 EXPOSE 4000

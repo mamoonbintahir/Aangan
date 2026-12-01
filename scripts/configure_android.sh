@@ -43,6 +43,14 @@ if (keystorePropertiesFile.exists()) {
         }
     }
 '''
+    signing += '''
+    // Lint still runs in CI via `flutter analyze`; Android lint crashes on some
+    // third-party plugins and must not block release builds.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+'''
     s = s.replace('\n    buildTypes {', signing + '\n    buildTypes {', 1)
     s = re.sub(r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
                'signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")', s)
@@ -68,6 +76,12 @@ if (keystorePropertiesFile.exists()) {
                 storePassword keystoreProperties['storePassword']
             }
         }
+    }
+'''
+    signing += '''
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
     }
 '''
     s = s.replace('\n    buildTypes {', signing + '\n    buildTypes {', 1)

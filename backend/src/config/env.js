@@ -38,6 +38,8 @@ const env = {
   weatherBaseUrl: process.env.WEATHER_BASE_URL || 'https://api.open-meteo.com/v1/forecast',
   weatherCacheMinutes: Number(process.env.WEATHER_CACHE_MINUTES || 30),
 
+  supportEmail: process.env.SUPPORT_EMAIL || 'support@aangan.app',
+
   // Jobs
   enableJobs: bool(process.env.ENABLE_JOBS, process.env.NODE_ENV !== 'test'),
 

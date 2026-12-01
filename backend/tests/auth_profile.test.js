@@ -16,6 +16,15 @@ describe('health & catalog', () => {
     expect(res.body.data.categories.map((c) => c.key)).toEqual(expect.arrayContaining(['parrots', 'goats', 'buffaloes']));
     expect(res.body.data.cities).toContain('Karachi');
   });
+  test('legal pages for Google Play are public', async () => {
+    for (const p of ['/privacy', '/terms', '/account-deletion']) {
+      const res = await api().get(p).expect(200).expect('Content-Type', /html/);
+      expect(res.text).not.toContain('{{SUPPORT_EMAIL}}');
+    }
+    const del = await api().get('/account-deletion');
+    expect(del.text).toMatch(/Delete my account/);
+  });
+
   test('unknown route returns 404 json', async () => {
     const res = await api().get('/api/v1/nope').set(auth()).expect(404);
     expect(res.body.success).toBe(false);

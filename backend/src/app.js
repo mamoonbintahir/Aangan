@@ -46,6 +46,16 @@ function createApp() {
     });
   });
 
+  // Public legal pages required by Google Play (privacy policy, terms,
+  // account deletion instructions).
+  const publicDir = path.join(__dirname, '..', 'public');
+  const legal = { '/privacy': 'privacy.html', '/terms': 'terms.html', '/account-deletion': 'account-deletion.html' };
+  for (const [route, file] of Object.entries(legal)) {
+    const html = fs.readFileSync(path.join(publicDir, file), 'utf8').replaceAll('{{SUPPORT_EMAIL}}', env.supportEmail);
+    app.get(route, (_req, res) => res.type('html').set('Cache-Control', 'public, max-age=3600').send(html));
+  }
+  app.get('/legal.css', (_req, res) => res.sendFile(path.join(publicDir, 'legal.css')));
+
   // API docs
   const specPath = path.join(__dirname, '..', 'docs', 'openapi.yaml');
   if (fs.existsSync(specPath)) {
