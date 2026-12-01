@@ -36,6 +36,9 @@ describe('My Animals', () => {
     expect(list.body.data).toHaveLength(2);
     const upd = await api().patch(`/api/v1/animals/${id}`).set(auth(OWNER)).send({ notes: 'Vaccinated by vet in March' }).expect(200);
     expect(upd.body.data.notes).toBe('Vaccinated by vet in March');
+    // regression: a partial update must not reset other fields to defaults
+    expect(upd.body.data.quantity).toBe(3);
+    expect(upd.body.data.breed).toBe('Beetal');
   });
 
   test('animals are private: strangers get 404 and an empty list', async () => {
@@ -66,7 +69,8 @@ describe('My Animals', () => {
       expect(list.body.data).toHaveLength(1);
       await api().patch(`/api/v1/reminders/${rid}`).set(auth(OWNER)).send({ enabled: false }).expect(200);
       expect((await Reminder.findById(rid)).nextRunAt).toBeNull();
-      await api().patch(`/api/v1/reminders/${rid}`).set(auth(OWNER)).send({ enabled: true }).expect(200);
+      const back = await api().patch(`/api/v1/reminders/${rid}`).set(auth(OWNER)).send({ enabled: true }).expect(200);
+      expect(back.body.data.repeat).toBe('daily'); // regression: defaults not re-applied
       await api().patch(`/api/v1/reminders/${rid}`).set(auth(STRANGER)).send({ enabled: false }).expect(404);
     });
 

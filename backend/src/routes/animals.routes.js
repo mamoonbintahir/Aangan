@@ -2,7 +2,7 @@ const router = require('express').Router();
 const { z } = require('zod');
 const { Animal, Reminder, Conversation } = require('../models');
 const { requireUser } = require('../middleware/auth');
-const { validate, validId, limits } = require('../middleware/common');
+const { validate, patchOf, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors } = require('../utils/http');
 const { getCategory } = require('../services/catalog.service');
 const { nextOccurrence } = require('../services/reminder.service');
@@ -39,7 +39,7 @@ router.post('/animals', limits.writes, validate(animalBody), ah(async (req, res)
   created(res, a.toJSON());
 }));
 
-router.patch('/animals/:id', limits.writes, validId(), validate(animalBody.partial()), ah(async (req, res) => {
+router.patch('/animals/:id', limits.writes, validId(), validate(patchOf(animalBody)), ah(async (req, res) => {
   const a = await own(Animal, req, 'Animal');
   if (req.body.categoryKey && !(await getCategory(req.body.categoryKey))) {
     throw errors.badRequest('unknown_category', 'Unknown animal type');
@@ -103,7 +103,7 @@ router.post('/reminders', limits.writes, validate(reminderBody), ah(async (req, 
   created(res, presentReminder(r));
 }));
 
-router.patch('/reminders/:id', limits.writes, validId(), validate(reminderBody.partial()), ah(async (req, res) => {
+router.patch('/reminders/:id', limits.writes, validId(), validate(patchOf(reminderBody)), ah(async (req, res) => {
   const r = await own(Reminder, req, 'Reminder');
   const { animalId, ...body } = req.body;
   Object.assign(r, body);

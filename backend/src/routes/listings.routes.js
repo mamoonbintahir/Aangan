@@ -5,7 +5,7 @@ const Listing = require('../models/Listing');
 const User = require('../models/User');
 const { SavedListing, Report } = require('../models');
 const { requireUser } = require('../middleware/auth');
-const { validate, validId, limits } = require('../middleware/common');
+const { validate, patchOf, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors, paging, pageMeta } = require('../utils/http');
 const { cityByName } = require('../data/catalog');
 const { getCategory } = require('../services/catalog.service');
@@ -134,7 +134,7 @@ const listingBody = z.object({
   status: z.enum(['draft', 'active']).default('active'),
 });
 // Drafts may be incomplete.
-const draftBody = listingBody.partial().extend({ categoryKey: z.string().trim().min(2).max(40), status: z.literal('draft') });
+const draftBody = patchOf(listingBody).extend({ categoryKey: z.string().trim().min(2).max(40), status: z.literal('draft') });
 
 async function checkListing(body, { publishing }) {
   const cat = await getCategory(body.categoryKey);

@@ -6,7 +6,7 @@ const Listing = require('../models/Listing');
 const Setting = require('../models/Setting');
 const { Report, Category, Knowledge, Feedback, Conversation, Animal } = require('../models');
 const { requireStaff, signStaffToken } = require('../middleware/auth');
-const { validate, validId, limits } = require('../middleware/common');
+const { validate, patchOf, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors, paging, pageMeta } = require('../utils/http');
 const { present } = require('./listings.routes');
 const { getAiConfig, setAiConfig } = require('../services/aiConfig');
@@ -181,7 +181,7 @@ router.post('/admin/categories', adminOnly, validate(categoryBody), ah(async (re
   created(res, c.toJSON());
 }));
 
-router.patch('/admin/categories/:id', adminOnly, validId(), validate(categoryBody.omit({ key: true }).partial()), ah(async (req, res) => {
+router.patch('/admin/categories/:id', adminOnly, validId(), validate(patchOf(categoryBody.omit({ key: true }))), ah(async (req, res) => {
   const c = await Category.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
   if (!c) throw errors.notFound('Category');
   clearCatalogCache();
@@ -214,7 +214,7 @@ router.get('/admin/knowledge', adminOnly, ah(async (_req, res) => {
   ok(res, (await Knowledge.find().sort({ updatedAt: -1 }).limit(500)).map((k) => k.toJSON()));
 }));
 router.post('/admin/knowledge', adminOnly, validate(knowledgeBody), ah(async (req, res) => created(res, (await Knowledge.create(req.body)).toJSON())));
-router.patch('/admin/knowledge/:id', adminOnly, validId(), validate(knowledgeBody.partial()), ah(async (req, res) => {
+router.patch('/admin/knowledge/:id', adminOnly, validId(), validate(patchOf(knowledgeBody)), ah(async (req, res) => {
   const k = await Knowledge.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
   if (!k) throw errors.notFound('Knowledge');
   ok(res, k.toJSON());

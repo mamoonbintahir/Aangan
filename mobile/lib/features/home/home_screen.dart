@@ -310,7 +310,8 @@ class _AnimalsPreview extends ConsumerWidget {
           onAction: () => context.go(Routes.animals),
         ),
         SizedBox(
-          height: 128,
+          // Room for the photo plus one line of (scalable) text.
+          height: 110 + MediaQuery.textScalerOf(context).scale(36),
           child: animals.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, __) => Center(child: Text(context.tr('error_message'))),

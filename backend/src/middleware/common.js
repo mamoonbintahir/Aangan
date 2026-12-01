@@ -17,6 +17,15 @@ const validate = (schema, part = 'body') => (req, _res, next) => {
   next();
 };
 
+/**
+ * Partial schema for PATCH bodies with all defaults removed, so updating one
+ * field never resets others to their default values.
+ */
+const patchOf = (schema) =>
+  z.object(Object.fromEntries(Object.entries(schema.shape).map(([k, v]) => [k, v instanceof z.ZodDefault ? v.removeDefault() : v])))
+    .partial()
+    .strict();
+
 /** Rejects malformed ObjectIds in :id style params with 404 rather than 500. */
 const validId = (param = 'id') => (req, _res, next) =>
   mongoose.isValidObjectId(req.params[param]) ? next() : next(errors.notFound());
@@ -67,4 +76,4 @@ function errorHandler(err, req, res, _next) {
   res.status(e.status).json(body);
 }
 
-module.exports = { validate, validId, limits, notFoundHandler, errorHandler };
+module.exports = { validate, patchOf, validId, limits, notFoundHandler, errorHandler };

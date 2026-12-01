@@ -59,7 +59,7 @@ describe('AI conversations', () => {
     convId = c.body.data.id;
     const res = await api().post(`/api/v1/ai/conversations/${convId}/messages`).set(auth(U))
       .send({ text: 'My goat is bleeding from the leg', lang: 'en' }).expect(200);
-    expect(res.body.source).toBe('fallback');
+    expect(res.body.data.source).toBe('fallback');
     const msgs = res.body.data.conversation.messages;
     expect(msgs).toHaveLength(2);
     expect(msgs[1]).toMatchObject({ role: 'assistant', urgent: true });
@@ -80,7 +80,7 @@ describe('AI conversations', () => {
     const res = await api().post(`/api/v1/ai/conversations/${convId}/messages`).set(auth(U))
       .send({ text: 'She also stopped eating', lang: 'en' }).expect(200);
     restore();
-    expect(res.body.source).toBe('ai');
+    expect(res.body.data.source).toBe('ai');
     const last = res.body.data.conversation.messages.at(-1);
     expect(last).toMatchObject({ urgent: true, text: 'Please call a vet now. Keep her calm and in shade.' });
     expect(captured.messages[0].role).toBe('system');
@@ -94,7 +94,7 @@ describe('AI conversations', () => {
     const restore = mockFetch(() => ({ status: 500, json: { error: 'boom' } }));
     const res = await api().post(`/api/v1/ai/conversations/${convId}/messages`).set(auth(U)).send({ text: 'What should I feed?' }).expect(200);
     restore();
-    expect(res.body.source).toBe('fallback');
+    expect(res.body.data.source).toBe('fallback');
   });
 
   test('conversation list, privacy and delete', async () => {
