@@ -1,0 +1,21 @@
+00:00 +0: loading /home/runner/work/Aangan/Aangan/mobile/integration_api/api_contract_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: auth: wrong OTP rejected, sign-in and profile
+00:00 +1: catalog from server
+00:00 +2: marketplace: publish with photo upload, search, save, report, sold
+00:00 +3: my animals and reminders (private)
+00:00 +4: breeding records: goat kidding and budgie clutch with expected dates
+00:00 +5: community feed: post with animal, like, comment, report
+00:00 +5 -1: community feed: post with animal, like, comment, report [E]
+  AppException(validation_error: Some fields are invalid)
+  package:aangan/data/api/api_client.dart 85:5   ApiClient._decode
+  package:aangan/data/api/api_client.dart 95:14  ApiClient._send.<fn>
+  
+00:00 +5 -1: AI conversation, listing assistant and voice availability
+00:00 +6 -1: space planner and weather
+00:00 +7 -1: account deletion
+00:00 +8 -1: (tearDownAll)
+00:00 +8 -1: Some tests failed.
+
+Failing tests:
+  /home/runner/work/Aangan/Aangan/mobile/integration_api/api_contract_test.dart: community feed: post with animal, like, comment, report
