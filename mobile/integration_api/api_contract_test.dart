@@ -233,7 +233,7 @@ void main() {
     final c = await buyerFeed.addComment(post.id, 'Mashallah, great build');
     expect((await feed.comments(post.id)).single.id, c.id);
     expect((await feed.post(post.id))!.commentCount, 1);
-    await buyerFeed.reportPost(post.id, 'spam');
+    await buyerFeed.reportPost(post.id, 'offensive');
     await expectLater(feed.create(), throwsA(isA<AppException>())); // empty post
     await feed.delete(post.id);
     expect(await feed.post(post.id), isNull);
