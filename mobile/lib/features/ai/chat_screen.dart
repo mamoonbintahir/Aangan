@@ -17,6 +17,7 @@ import '../../data/models/chat.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/services/device_services.dart';
+import '../../data/services/voice_services.dart';
 import '../auth/session_controller.dart';
 import '../home/weather_providers.dart';
 import 'ai_providers.dart';
@@ -58,7 +59,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Timer? _recordTimer;
 
   // Audio (real device services in API mode, simulated in demo mode)
-  late final VoiceRecorder _recorder;
+  late final VoiceInput _recorder;
+  PhoneSpeaker? _speaker;
+  String _partial = '';
   late final AnswerPlayer _player;
   String? _playingId;
   double _playProgress = 0;
@@ -66,7 +69,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    _recorder = ref.read(voiceRecorderFactoryProvider)();
+    _recorder = ref.read(voiceInputFactoryProvider)();
+    _speaker = ref.read(phoneSpeakerProvider);
     _player = ref.read(answerPlayerFactoryProvider)();
     _init();
   }
@@ -165,7 +169,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _startRecording() async {
     _stopPlayback();
-    final allowed = await _recorder.start();
+    _partial = '';
+    final allowed = await _recorder.start(
+      lang: ref.read(langProvider),
+      onPartial: (t) {
+        if (mounted) setState(() => _partial = t);
+      },
+    );
     if (!mounted) return;
     if (!allowed) {
       setState(() {
@@ -197,9 +207,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     setState(() => _voice = VoiceState.processing);
     try {
-      final path = await _recorder.stop();
-      if (path == null) throw const AppException('no_speech');
-      final transcript = await ref.read(aiRepositoryProvider).transcribe(path, lang: ref.read(langProvider));
+      final result = await _recorder.stop();
+      if (result.isEmpty) throw const AppException('no_speech');
+      // Phone recogniser text (free) or server transcription of the recording.
+      final transcript = result.text ??
+          await ref.read(aiRepositoryProvider).transcribe(result.audioPath!, lang: ref.read(langProvider));
       if (!mounted) return;
       setState(() {
         _voice = VoiceState.idle;
@@ -229,9 +241,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _playingId = m.id;
       _playProgress = 0;
     });
+    final lang = ref.read(langProvider);
+    final speaker = _speaker;
+    if (speaker != null) {
+      // Free on-device voice first.
+      try {
+        await speaker.speak(m.text, lang: lang, onProgress: (p) {
+          if (mounted && _playingId == m.id) setState(() => _playProgress = p);
+        });
+        if (mounted && _playingId == m.id) _stopPlayback();
+        return;
+      } catch (_) {
+        // No Urdu voice on this phone: try the server voice below.
+      }
+      if (!mounted || _playingId != m.id) return;
+    }
     String? path;
     try {
-      path = await ref.read(aiRepositoryProvider).synthesize(m.text, lang: ref.read(langProvider));
+      path = await ref.read(aiRepositoryProvider).synthesize(m.text, lang: lang);
     } catch (_) {
       if (mounted) {
         _stopPlayback();
@@ -249,6 +276,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _stopPlayback() {
     _player.stop();
+    _speaker?.stop();
     if (_playingId != null && mounted) {
       setState(() {
         _playingId = null;
@@ -360,6 +388,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   _VoicePanel(
                     state: _voice,
                     seconds: _recordSeconds,
+                    partial: _partial,
                     onStart: _startRecording,
                     onStop: _stopRecording,
                     onCancel: _cancelRecording,
@@ -631,6 +660,7 @@ class _VoicePanel extends StatelessWidget {
   const _VoicePanel({
     required this.state,
     required this.seconds,
+    this.partial = '',
     required this.onStart,
     required this.onStop,
     required this.onCancel,
@@ -639,6 +669,7 @@ class _VoicePanel extends StatelessWidget {
 
   final VoiceState state;
   final int seconds;
+  final String partial;
   final VoidCallback onStart;
   final VoidCallback onStop;
   final VoidCallback onCancel;
@@ -677,6 +708,11 @@ class _VoicePanel extends StatelessWidget {
                   ),
                 ],
               ),
+              if (recording && partial.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(partial, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+                ),
               const SizedBox(height: 8),
               Semantics(
                 button: true,

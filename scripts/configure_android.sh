@@ -52,6 +52,9 @@ if (keystorePropertiesFile.exists()) {
     }
 '''
     s = s.replace('\n    buildTypes {', signing + '\n    buildTypes {', 1)
+    # Java 8+ APIs on older Android (required by flutter_local_notifications).
+    s = s.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
+    s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
     s = re.sub(r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
                'signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")', s)
 else:
@@ -85,6 +88,8 @@ if (keystorePropertiesFile.exists()) {
     }
 '''
     s = s.replace('\n    buildTypes {', signing + '\n    buildTypes {', 1)
+    s = s.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
+    s += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
     s = re.sub(r'signingConfig\s*=?\s*signingConfigs\.debug',
                'signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug', s)
 open(path, 'w').write(s)

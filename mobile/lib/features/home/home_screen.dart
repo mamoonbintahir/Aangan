@@ -9,10 +9,14 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/animal_avatar.dart';
 import '../../core/widgets/app_card.dart';
 import '../../data/models/weather.dart';
+import '../../data/models/animal.dart';
 import '../auth/session_controller.dart';
+import '../breeding/breeding_providers.dart';
+import '../breeding/breeding_section.dart';
 import '../market/listing_card.dart';
 import '../market/market_providers.dart';
 import '../my_animals/animal_providers.dart';
+import '../reminders/notification_sync.dart';
 import '../reminders/reminder_providers.dart';
 import 'weather_providers.dart';
 
@@ -39,6 +43,7 @@ class HomeScreen extends ConsumerWidget {
             ref.invalidate(animalsProvider);
             ref.invalidate(remindersProvider);
             ref.invalidate(recommendedListingsProvider);
+            ref.invalidate(upcomingBreedingProvider);
           },
           child: ListView(
             padding: const EdgeInsets.only(bottom: AppSpace.xl),
@@ -60,7 +65,13 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                     weather.maybeWhen(
-                      data: (w) => w == null ? const SizedBox.shrink() : _WeatherChip(info: w),
+                      data: (w) => w == null
+                          ? const SizedBox.shrink()
+                          : InkWell(
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                              onTap: () => context.push(Routes.weather),
+                              child: _WeatherChip(info: w),
+                            ),
                       orElse: () => const SizedBox.shrink(),
                     ),
                   ],
@@ -97,6 +108,8 @@ class HomeScreen extends ConsumerWidget {
                 orElse: () => const SizedBox.shrink(),
               ),
 
+              const _NotificationBootstrap(),
+              const _UpcomingBreeding(),
               const _AnimalsPreview(),
               const _RemindersPreview(),
               const _RecommendedListings(),
@@ -453,6 +466,72 @@ class _RecommendedListings extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Schedules on-device reminder/due-date alerts once per app start.
+class _NotificationBootstrap extends ConsumerStatefulWidget {
+  const _NotificationBootstrap();
+
+  @override
+  ConsumerState<_NotificationBootstrap> createState() => _NotificationBootstrapState();
+}
+
+class _NotificationBootstrapState extends ConsumerState<_NotificationBootstrap> {
+  static bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_done) {
+      _done = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) syncLocalNotifications(ref);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Expected births / hatches in the next weeks.
+class _UpcomingBreeding extends ConsumerWidget {
+  const _UpcomingBreeding();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(upcomingBreedingProvider).valueOrNull ?? const [];
+    if (list.isEmpty) return const SizedBox.shrink();
+    final animals = ref.watch(animalsProvider).valueOrNull ?? const <Animal>[];
+    final lang = context.lang;
+    String? nameOf(String id) {
+      for (final a in animals) {
+        if (a.id == id) return a.displayName(lang);
+      }
+      return null;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(title: context.tr('upcoming_births')),
+          const SizedBox(height: 8),
+          for (final r in list.take(3))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: BreedingTile(
+                record: r,
+                number: 0,
+                animalName: nameOf(r.animalId),
+                onTap: () => context.push(Routes.animal(r.animalId)),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

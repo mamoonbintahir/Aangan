@@ -37,6 +37,12 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AppUser> signInWithGoogle() async {
+    await mockLatency(700);
+    return AppUser(id: MockIds.currentUser, phone: '', createdAt: DateTime.now());
+  }
+
+  @override
   Future<AppUser?> fetchCurrentUser() async => null;
 
   @override
@@ -189,19 +195,41 @@ class MockAnimalRepository implements AnimalRepository {
   final List<Animal> _items = [
     Animal(
       id: 'a1',
+      categoryId: 'goats',
+      name: 'Rani',
+      breed: 'Beetal',
+      sex: AnimalSex.female,
+      birthDate: DateTime.now().subtract(const Duration(days: 365 * 3 + 40)),
+      notes: 'Good mother, usually twins.',
+      createdAt: DateTime.now().subtract(const Duration(days: 400)),
+    ),
+    Animal(
+      id: 'a2',
+      categoryId: 'parrots',
+      name: 'Pari',
+      breed: 'Budgerigar',
+      sex: AnimalSex.female,
+      birthDate: DateTime.now().subtract(const Duration(days: 420)),
+      createdAt: DateTime.now().subtract(const Duration(days: 200)),
+    ),
+    Animal(
+      id: 'a3',
       categoryId: 'lovebirds',
       name: 'Mitthu & Rani',
       breed: "Fischer's",
       quantity: 2,
-      age: '1 year',
+      sex: AnimalSex.mixed,
+      birthDate: DateTime.now().subtract(const Duration(days: 380)),
       notes: 'Like apple slices in the morning.',
       createdAt: DateTime.now().subtract(const Duration(days: 40)),
     ),
     Animal(
-      id: 'a2',
+      id: 'a4',
       categoryId: 'goats',
+      name: 'Sultan',
       breed: 'Beetal',
-      quantity: 3,
+      sex: AnimalSex.male,
+      birthDate: DateTime.now().subtract(const Duration(days: 365 * 2 + 100)),
       createdAt: DateTime.now().subtract(const Duration(days: 12)),
     ),
   ];
@@ -244,13 +272,13 @@ class MockReminderRepository implements ReminderRepository {
       title: 'Clean water bowls',
       at: DateTime.now().add(const Duration(hours: 3)),
       repeat: ReminderRepeat.daily,
-      animalId: 'a1',
+      animalId: 'a3',
     ),
     Reminder(
       id: 'r2',
       title: 'Vet visit for goats',
       at: DateTime.now().add(const Duration(days: 4)),
-      animalId: 'a2',
+      animalId: 'a4',
     ),
   ];
 
@@ -286,42 +314,71 @@ class MockCatalogRepository implements CatalogRepository {
   Future<List<AnimalCategory>> categories() async => const [];
 }
 
+/// Demo weather built from approximate monthly climate normals per zone
+/// (max °C, min °C, humidity %, rainy-day chance) so seasons look realistic.
 class MockWeatherRepository implements WeatherRepository {
-  static const _hot = {'Jacobabad', 'Sukkur', 'Larkana', 'Multan', 'Bahawalpur',
-      'Dera Ghazi Khan', 'Rahim Yar Khan', 'Nawabshah', 'Turbat'};
-  static const _cold = {'Quetta', 'Murree', 'Gilgit', 'Skardu', 'Swat', 'Abbottabad'};
-  static const _humid = {'Karachi', 'Gwadar', 'Hyderabad'};
+  // Jan..Dec
+  static const _zones = <String, List<(int, int, int, int)>>{
+    // Jacobabad, Sukkur, Larkana, Nawabshah, Turbat, Multan, Bahawalpur, DG Khan, RY Khan
+    'hot': [(23, 8, 55, 5), (26, 11, 50, 5), (32, 17, 45, 5), (39, 23, 35, 3), (44, 28, 30, 3), (46, 30, 40, 5),
+            (41, 30, 60, 20), (39, 29, 65, 20), (38, 26, 60, 10), (36, 20, 50, 3), (30, 13, 50, 3), (25, 9, 55, 5)],
+    // Lahore, Faisalabad, Gujranwala, Sialkot, Sargodha, Sahiwal, Okara, Jhang, Kasur, Chiniot, Sheikhupura, Gujrat
+    'punjab': [(18, 6, 70, 10), (22, 9, 65, 12), (27, 14, 55, 12), (34, 19, 40, 8), (39, 24, 30, 8), (40, 27, 40, 15),
+               (36, 27, 75, 40), (35, 26, 78, 35), (35, 24, 65, 15), (32, 18, 55, 3), (26, 11, 60, 3), (21, 7, 68, 5)],
+    // Karachi, Hyderabad, Gwadar
+    'coast': [(26, 13, 55, 3), (28, 15, 58, 3), (31, 19, 65, 3), (34, 23, 70, 0), (35, 27, 74, 0), (35, 29, 76, 5),
+              (33, 28, 80, 15), (32, 27, 80, 15), (33, 26, 78, 8), (35, 23, 65, 0), (32, 18, 55, 0), (28, 14, 52, 3)],
+    // Islamabad, Rawalpindi, Peshawar, Mardan, Kohat, Bannu, DI Khan, Mirpur
+    'potohar': [(17, 3, 65, 15), (19, 6, 65, 20), (24, 11, 60, 20), (30, 16, 50, 15), (36, 21, 40, 10), (39, 25, 45, 20),
+                (35, 25, 70, 45), (34, 24, 75, 40), (33, 21, 65, 20), (30, 14, 55, 5), (24, 8, 60, 5), (19, 4, 65, 10)],
+    // Quetta, Khuzdar
+    'highland': [(10, -3, 60, 15), (12, -1, 58, 15), (18, 4, 50, 15), (24, 8, 40, 10), (30, 12, 30, 5), (34, 16, 25, 3),
+                 (35, 19, 30, 5), (34, 17, 30, 5), (30, 11, 30, 3), (25, 5, 35, 3), (19, 0, 40, 3), (13, -2, 50, 10)],
+    // Gilgit, Skardu, Swat, Murree, Abbottabad, Muzaffarabad
+    'north': [(9, -2, 60, 15), (11, 0, 60, 20), (16, 5, 55, 25), (22, 9, 50, 25), (27, 13, 45, 20), (32, 17, 40, 15),
+              (32, 19, 55, 30), (31, 18, 60, 30), (28, 14, 55, 15), (23, 8, 50, 8), (17, 3, 55, 8), (11, 0, 60, 12)],
+  };
+
+  static const _cityZone = {
+    'Jacobabad': 'hot', 'Sukkur': 'hot', 'Larkana': 'hot', 'Nawabshah': 'hot', 'Turbat': 'hot', 'Multan': 'hot',
+    'Bahawalpur': 'hot', 'Dera Ghazi Khan': 'hot', 'Rahim Yar Khan': 'hot',
+    'Karachi': 'coast', 'Hyderabad': 'coast', 'Gwadar': 'coast',
+    'Islamabad': 'potohar', 'Rawalpindi': 'potohar', 'Peshawar': 'potohar', 'Mardan': 'potohar', 'Kohat': 'potohar',
+    'Bannu': 'potohar', 'Dera Ismail Khan': 'potohar', 'Mirpur': 'potohar',
+    'Quetta': 'highland', 'Khuzdar': 'highland',
+    'Gilgit': 'north', 'Skardu': 'north', 'Swat': 'north', 'Murree': 'north', 'Abbottabad': 'north', 'Muzaffarabad': 'north',
+  };
 
   @override
   Future<WeatherInfo> forCity(String city) async {
     await mockLatency(400);
     final now = DateTime.now();
-    final base = _hot.contains(city)
-        ? 40
-        : _cold.contains(city)
-            ? 8
-            : _humid.contains(city)
-                ? 33
-                : 31;
+    final table = _zones[_cityZone[city] ?? 'punjab']!;
+    final seed = city.codeUnits.fold<int>(0, (a, b) => a + b) + now.day;
     final days = List.generate(7, (i) {
-      final max = base + (i % 3) - 1;
-      final cond = _cold.contains(city)
-          ? (i == 2 ? WeatherCondition.cold : WeatherCondition.partlyCloudy)
-          : (i == 1 && !_hot.contains(city))
-              ? WeatherCondition.rain
-              : (i.isEven ? WeatherCondition.sunny : WeatherCondition.partlyCloudy);
+      final d = DateTime(now.year, now.month, now.day + i);
+      final (maxC, minC, rh, rainChance) = table[d.month - 1];
+      final wobble = ((seed + i * 7) % 5) - 2; // ±2 °C day-to-day variation
+      final rainy = ((seed + i * 13) % 100) < rainChance;
+      final minT = minC + wobble ~/ 2;
       return WeatherDay(
-        date: DateTime(now.year, now.month, now.day + i),
-        minC: max - (_cold.contains(city) ? 9 : 10),
-        maxC: max,
-        condition: cond,
+        date: d,
+        maxC: maxC + wobble - (rainy ? 3 : 0),
+        minC: minT,
+        rhMean: (rh + (rainy ? 12 : 0)).clamp(10, 98),
+        condition: rainy
+            ? WeatherCondition.rain
+            : minT <= 2
+                ? WeatherCondition.cold
+                : (i.isEven ? WeatherCondition.sunny : WeatherCondition.partlyCloudy),
       );
     });
+    final today = days.first;
     return WeatherInfo(
       city: city,
-      tempC: base - 2,
-      condition: days.first.condition,
-      humidity: _humid.contains(city) ? 72 : 38,
+      tempC: today.maxC - 2,
+      condition: today.condition,
+      humidity: today.rhMean ?? 50,
       days: days,
       updatedAt: now,
       isDemo: true,

@@ -17,18 +17,20 @@ const reportReasons = [
   'other',
 ];
 
-Future<void> showReportSheet(BuildContext context, WidgetRef ref, {required String listingId}) async {
+Future<void> showReportSheet(BuildContext context, WidgetRef ref, {String? listingId, String? postId}) async {
+  assert(listingId != null || postId != null);
   final sent = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _ReportSheet(listingId: listingId),
+    builder: (_) => _ReportSheet(listingId: listingId, postId: postId),
   );
   if (sent == true && context.mounted) showSnack(context, context.tr('report_sent'));
 }
 
 class _ReportSheet extends ConsumerStatefulWidget {
-  const _ReportSheet({required this.listingId});
-  final String listingId;
+  const _ReportSheet({this.listingId, this.postId});
+  final String? listingId;
+  final String? postId;
 
   @override
   ConsumerState<_ReportSheet> createState() => _ReportSheetState();
@@ -49,11 +51,15 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     if (_reason == null) return;
     setState(() => _sending = true);
     try {
-      await ref.read(listingRepositoryProvider).report(
-            listingId: widget.listingId,
-            reason: _reason!,
-            details: _details.text.trim().isEmpty ? null : _details.text.trim(),
-          );
+      if (widget.postId != null) {
+        await ref.read(feedRepositoryProvider).reportPost(widget.postId!, _reason!);
+      } else {
+        await ref.read(listingRepositoryProvider).report(
+              listingId: widget.listingId!,
+              reason: _reason!,
+              details: _details.text.trim().isEmpty ? null : _details.text.trim(),
+            );
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
       if (mounted) {
@@ -72,7 +78,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(context.tr('report_listing'), style: Theme.of(context).textTheme.titleLarge),
+            Text(context.tr(widget.postId != null ? 'report_post' : 'report_listing'), style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(context.tr('report_sub'), style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpace.lg),
@@ -86,7 +92,8 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
               const SizedBox(height: 8),
             ],
             const SizedBox(height: 8),
-            AppTextField(
+            if (widget.postId == null)
+              AppTextField(
               label: context.tr('details_optional'),
               controller: _details,
               maxLines: 3,

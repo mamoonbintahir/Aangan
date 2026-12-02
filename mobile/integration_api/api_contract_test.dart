@@ -14,8 +14,10 @@ import 'package:aangan/data/catalog.dart';
 import 'package:aangan/data/mock/mock_data.dart';
 import 'package:aangan/data/models/animal.dart';
 import 'package:aangan/data/models/app_user.dart';
+import 'package:aangan/data/models/breeding.dart';
 import 'package:aangan/data/models/chat.dart';
 import 'package:aangan/data/models/listing.dart';
+import 'package:aangan/data/reproduction.dart';
 import 'package:aangan/data/models/reminder.dart';
 import 'package:aangan/data/models/space_design.dart';
 import 'package:aangan/data/repositories/repositories.dart';
@@ -138,11 +140,19 @@ void main() {
     final animals = ApiAnimalRepository(sellerApi);
     final a = await animals.save(Animal(
       id: MockIds.next('a'), categoryId: 'lovebirds', name: 'Mitthu', quantity: 2, photo: photoPath,
+      sex: AnimalSex.mixed, birthDate: DateTime(2025, 3, 1),
       acquiredOn: DateTime(2026, 1, 10), createdAt: DateTime.now(),
     ));
+    expect(a.sex, AnimalSex.mixed);
+    expect(a.birthDate, isNotNull);
+    // Age and sex are mandatory.
+    await expectLater(
+        animals.save(Animal(id: MockIds.next('a'), categoryId: 'goats', createdAt: DateTime.now())),
+        throwsA(isA<AppException>()));
     expect(a.photo, startsWith('http'));
     final updated = await animals.save(Animal(
       id: a.id, categoryId: a.categoryId, name: a.name, quantity: 2, photo: a.photo, notes: 'Likes apples', createdAt: a.createdAt,
+      sex: a.sex, birthDate: a.birthDate,
     ));
     expect(updated.notes, 'Likes apples');
     expect(updated.quantity, 2);
@@ -159,6 +169,74 @@ void main() {
     expect(off.repeat, ReminderRepeat.daily);
     expect((await reminders.list()).single.id, r.id);
     await reminders.delete(r.id);
+  });
+
+  test('breeding records: goat kidding and budgie clutch with expected dates', () async {
+    final animals = ApiAnimalRepository(sellerApi);
+    final breeding = ApiBreedingRepository(sellerApi);
+    final doe = await animals.save(Animal(
+      id: MockIds.next('a'), categoryId: 'goats', breed: 'Beetal', name: 'Rani',
+      sex: AnimalSex.female, birthDate: DateTime(2023, 2, 1), createdAt: DateTime.now(),
+    ));
+    final s0 = await breeding.summary(doe.id);
+    expect(s0.kind, BreedingKind.birth);
+    expect(s0.repro?.days, 150);
+
+    final cross = DateTime(2026, 9, 1);
+    final rec = await breeding.save(BreedingRecord(
+      id: MockIds.next('b'), animalId: doe.id, kind: BreedingKind.birth, startDate: cross,
+      method: BreedingMethod.ai, sireBreed: 'Beetal', semenCode: 'BT-221', photos: [photoPath],
+    ));
+    expect(rec.isNew, isFalse);
+    expect(rec.expectedDate!.difference(DateTime.utc(2026, 9, 1)).inDays, 150);
+    expect(rec.photos.single, startsWith('http'));
+
+    final done = await breeding.save(rec.copyWith(
+      status: BreedingStatus.done, outcomeDate: DateTime(2027, 1, 28), youngCount: 2, males: 1, females: 1,
+    ));
+    expect(done.youngCount, 2);
+    final s1 = await breeding.summary(doe.id);
+    expect(s1.stats.completed, 1);
+    expect(s1.stats.avgYoung, 2);
+    expect(await breeding.upcoming(), isEmpty);
+    await expectLater(ApiBreedingRepository(buyerApi).summary(doe.id), throwsA(isA<AppException>())); // private
+
+    final hen = await animals.save(Animal(
+      id: MockIds.next('a'), categoryId: 'parrots', breed: 'Budgerigar', name: 'Pari',
+      sex: AnimalSex.female, birthDate: DateTime(2025, 1, 1), createdAt: DateTime.now(),
+    ));
+    final clutch = await breeding.save(BreedingRecord(
+      id: MockIds.next('b'), animalId: hen.id, kind: BreedingKind.clutch,
+      startDate: DateTime.now().subtract(const Duration(days: 3)), eggs: 5,
+    ));
+    expect(clutch.daysLeft(), inInclusiveRange(14, 16));
+    expect((await breeding.upcoming()).map((r) => r.id), contains(clutch.id));
+    await breeding.delete(clutch.id);
+    await animals.delete(hen.id);
+    await animals.delete(doe.id);
+  });
+
+  test('community feed: post with animal, like, comment, report', () async {
+    final feed = ApiFeedRepository(sellerApi);
+    final buyerFeed = ApiFeedRepository(buyerApi);
+    final goat = await ApiAnimalRepository(sellerApi).save(Animal(
+      id: MockIds.next('a'), categoryId: 'goats', breed: 'Beetal', name: 'Sultan',
+      sex: AnimalSex.male, birthDate: DateTime(2024, 5, 1), createdAt: DateTime.now(),
+    ));
+    final post = await feed.create(text: 'Sultan at 2 years', photos: [photoPath], animalId: goat.id);
+    expect(post.photos.single, startsWith('http'));
+    expect(post.animal?.name, 'Sultan');
+    final page = await buyerFeed.feed();
+    expect(page.items.map((p) => p.id), contains(post.id));
+    expect(await buyerFeed.setLiked(post.id, true), 1);
+    expect(await buyerFeed.setLiked(post.id, false), 0);
+    final c = await buyerFeed.addComment(post.id, 'Mashallah, great build');
+    expect((await feed.comments(post.id)).single.id, c.id);
+    expect((await feed.post(post.id))!.commentCount, 1);
+    await buyerFeed.reportPost(post.id, 'spam');
+    await expectLater(feed.create(), throwsA(isA<AppException>())); // empty post
+    await feed.delete(post.id);
+    expect(await feed.post(post.id), isNull);
   });
 
   test('AI conversation, listing assistant and voice availability', () async {

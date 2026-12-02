@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/age_label.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/animal_avatar.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/animal.dart';
 import '../../data/providers.dart';
+import '../breeding/breeding_section.dart';
 import '../reminders/reminder_providers.dart';
 import 'animal_providers.dart';
 
@@ -74,6 +76,11 @@ class _AnimalDetail extends ConsumerWidget {
             expandedHeight: 280,
             pinned: true,
             actions: [
+              IconButton(
+                tooltip: context.tr('share_to_community'),
+                icon: const Icon(Icons.ios_share),
+                onPressed: () => context.push(Routes.newPost(animalId: a.id)),
+              ),
               IconButton(
                 tooltip: context.tr('edit'),
                 icon: const Icon(Icons.edit_outlined),
@@ -139,12 +146,28 @@ class _AnimalDetail extends ConsumerWidget {
                       _Row(context.tr('category'), '${a.category.emoji} ${a.category.label(lang)}'),
                       if (a.breed != null) _Row(context.tr('breed'), a.breed!),
                       _Row(context.tr('quantity'), '${a.quantity}'),
-                      if (a.age != null) _Row(context.tr('age'), a.age!),
+                      _Row(context.tr('sex'), context.tr('sex_${a.sex.name}')),
+                      if (a.ageInMonths() != null)
+                        _Row(context.tr('age'), ageLabel(context, a.ageInMonths()!))
+                      else if (a.age != null)
+                        _Row(context.tr('age'), a.age!),
+                      if (a.birthDate != null) _Row(context.tr('dob'), Fmt.date(a.birthDate!)),
                       if (a.acquiredOn != null) _Row(context.tr('acquired'), Fmt.date(a.acquiredOn!)),
                     ],
                   ),
                 ),
+                if (a.ageInMonths() == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: AppCard(
+                      color: AppColors.warningBg,
+                      borderColor: AppColors.warningBg,
+                      onTap: () => context.push(Routes.editAnimal(a.id)),
+                      child: Text(context.tr('add_age_prompt')),
+                    ),
+                  ),
                 const SizedBox(height: 16),
+                BreedingSection(animal: a),
                 Text(context.tr('notes'), style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 6),
                 AppCard(

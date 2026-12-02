@@ -4,6 +4,9 @@ import 'package:path_provider/path_provider.dart';
 
 import '../catalog.dart';
 import '../models/animal.dart';
+import '../models/breeding.dart';
+import '../models/post.dart';
+import '../reproduction.dart';
 import '../models/chat.dart';
 import '../models/json_utils.dart';
 import '../models/listing.dart';
@@ -291,4 +294,96 @@ class ApiCatalogRepository implements CatalogRepository {
     final data = asMap(await api.get('/catalog'));
     return _list(data['categories']).map(AnimalCategory.fromJson).toList();
   }
+}
+
+class ApiBreedingRepository implements BreedingRepository {
+  ApiBreedingRepository(this.api);
+  final ApiClient api;
+
+  @override
+  Future<BreedingSummary> summary(String animalId) async {
+    final d = asMap(await api.get('/animals/$animalId/breeding'));
+    return BreedingSummary(
+      kind: d['kind'] == 'clutch' ? BreedingKind.clutch : BreedingKind.birth,
+      repro: d['repro'] is Map ? Repro.fromJson(asMap(d['repro'])) : null,
+      stats: BreedingStats.fromJson(asMap(d['stats'])),
+      records: _list(d['records']).map(BreedingRecord.fromJson).toList(),
+    );
+  }
+
+  @override
+  Future<BreedingRecord> save(BreedingRecord r) async {
+    final photos = <String>[];
+    for (final p in r.photos) {
+      photos.add(await _ensureUploaded(api, p, 'animals'));
+    }
+    final body = Map<String, dynamic>.of(r.copyWith(photos: photos).toApi());
+    final data = r.isNew
+        ? await api.post('/animals/${r.animalId}/breeding', compact(body))
+        : await api.patch('/breeding/${r.id}', body);
+    return BreedingRecord.fromJson(asMap(data));
+  }
+
+  @override
+  Future<void> delete(String id) => api.delete('/breeding/$id');
+
+  @override
+  Future<List<BreedingRecord>> upcoming() async =>
+      _list(await api.get('/breeding/upcoming')).map(BreedingRecord.fromJson).toList();
+}
+
+class ApiFeedRepository implements FeedRepository {
+  ApiFeedRepository(this.api);
+  final ApiClient api;
+
+  @override
+  Future<PagedResult<Post>> feed({int page = 0, int pageSize = 15}) async {
+    final res = await api.getPage('/feed', query: {'page': page + 1, 'limit': pageSize});
+    return PagedResult(items: _list(res.data).map(Post.fromJson).toList(), hasMore: res.hasMore);
+  }
+
+  @override
+  Future<Post?> post(String id) async {
+    try {
+      return Post.fromJson(asMap(await api.get('/posts/$id')));
+    } on AppException catch (e) {
+      if (e.code == 'not_found') return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Post> create({String text = '', List<String> photos = const [], String? animalId}) async {
+    final urls = <String>[];
+    for (final p in photos) {
+      urls.add(await _ensureUploaded(api, p, 'posts'));
+    }
+    return Post.fromJson(asMap(await api.post('/posts', compact({'text': text, 'photos': urls, 'animalId': animalId}))));
+  }
+
+  @override
+  Future<void> delete(String id) => api.delete('/posts/$id');
+
+  @override
+  Future<int> setLiked(String id, bool liked) async {
+    final d = asMap(liked ? await api.put('/posts/$id/like') : await api.delete('/posts/$id/like'));
+    return toInt(d['likeCount']);
+  }
+
+  @override
+  Future<List<PostComment>> comments(String postId) async =>
+      _list(await api.get('/posts/$postId/comments')).map(PostComment.fromJson).toList();
+
+  @override
+  Future<PostComment> addComment(String postId, String text) async =>
+      PostComment.fromJson(asMap(await api.post('/posts/$postId/comments', {'text': text})));
+
+  @override
+  Future<void> deleteComment(String id) => api.delete('/comments/$id');
+
+  @override
+  Future<void> reportPost(String id, String reason) => api.post('/posts/$id/report', {'reason': reason});
+
+  @override
+  Future<void> blockUser(String userId) => api.post('/users/$userId/block');
 }

@@ -8,8 +8,9 @@ import '../repositories/repositories.dart';
 import 'api_client.dart';
 
 /// Phone sign-in.
-///  - Firebase mode (production): Firebase Phone Auth sends the SMS; the
-///    Firebase ID token is sent to the backend on every request.
+///  - Firebase mode (production): free Google sign-in through Firebase Auth;
+///    the Firebase ID token is sent to the backend on every request.
+///    (Phone SMS OTP needs Firebase's paid plan, so it is not used.)
 ///  - Dev mode (no Firebase config): token `dev:<phone>`, OTP 123456 — only
 ///    accepted by a backend running with AUTH_MODE=dev.
 class ApiAuthRepository implements AuthRepository {
@@ -73,6 +74,22 @@ class ApiAuthRepository implements AuthRepository {
   String? _pendingDevPhone;
 
   @override
+  Future<AppUser> signInWithGoogle() async {
+    if (!AppConfig.useFirebase) throw const AppException('auth_not_configured');
+    try {
+      // Opens Google's account chooser (free; no SMS costs).
+      await _fb.signInWithProvider(GoogleAuthProvider()..addScope('email'));
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'web-context-canceled' || e.code == 'canceled' || e.code == 'popup-closed-by-user') {
+        throw const AppException('sign_in_cancelled');
+      }
+      if (e.code == 'network-request-failed') throw const AppException('network');
+      throw AppException('sign_in_failed', e.message);
+    }
+    return _createSession();
+  }
+
+  @override
   Future<AppUser> verifyOtp({required String verificationId, required String code}) async {
     if (!AppConfig.useFirebase) {
       if (code != AppConfig.mockOtp || _pendingDevPhone == null) throw const AppException('invalid_otp');
@@ -107,6 +124,7 @@ class ApiAuthRepository implements AuthRepository {
   Future<AppUser> updateProfile(AppUser user) async {
     final data = await api.patch('/me', {
       if (user.name.trim().length >= 2) 'name': user.name.trim(),
+      if (user.phone.isNotEmpty) 'phone': user.phone,
       if (user.city != null) 'city': user.city,
       if (user.interest != null) 'interest': user.interest!.name,
       if (user.language != null) 'language': user.language,

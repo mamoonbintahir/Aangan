@@ -26,6 +26,7 @@ class AppUser {
   String get firstName => name.trim().split(' ').first;
 
   AppUser copyWith({
+    String? phone,
     String? name,
     String? city,
     Interest? interest,
@@ -35,7 +36,7 @@ class AppUser {
   }) {
     return AppUser(
       id: id,
-      phone: phone,
+      phone: phone ?? this.phone,
       name: name ?? this.name,
       city: city ?? this.city,
       interest: interest ?? this.interest,

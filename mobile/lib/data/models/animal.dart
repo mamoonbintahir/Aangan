@@ -1,6 +1,8 @@
 import '../catalog.dart';
 import 'json_utils.dart';
 
+enum AnimalSex { female, male, mixed, unknown }
+
 /// A record in the user's private collection: one animal or a group.
 class Animal {
   const Animal({
@@ -11,6 +13,8 @@ class Animal {
     this.name,
     this.photo,
     this.quantity = 1,
+    this.sex = AnimalSex.unknown,
+    this.birthDate,
     this.age,
     this.acquiredOn,
     this.notes,
@@ -22,13 +26,28 @@ class Animal {
   final String? name;
   final String? photo;
   final int quantity;
-  final String? age;
+  final AnimalSex sex;
+
+  /// Exact or estimated (from the age the owner entered).
+  final DateTime? birthDate;
+  final String? age; // legacy free text
   final DateTime? acquiredOn;
   final String? notes;
   final DateTime createdAt;
 
   AnimalCategory get category => Catalog.byId(categoryId);
   bool get isGroup => quantity > 1;
+  bool get isFemale => sex == AnimalSex.female;
+
+  /// Age in whole months today (null if unknown).
+  int? ageInMonths([DateTime? now]) {
+    final b = birthDate;
+    if (b == null) return null;
+    final n = now ?? DateTime.now();
+    var m = (n.year - b.year) * 12 + n.month - b.month;
+    if (n.day < b.day) m--;
+    return m < 0 ? 0 : m;
+  }
 
   String displayName(String lang) {
     if (name != null && name!.trim().isNotEmpty) return name!;
@@ -45,6 +64,8 @@ class Animal {
         name: str(j['name']),
         photo: str(j['photo']),
         quantity: toInt(j['quantity'], 1),
+        sex: AnimalSex.values.firstWhere((s) => s.name == j['sex'], orElse: () => AnimalSex.unknown),
+        birthDate: parseDate(j['birthDate']),
         age: str(j['age']),
         acquiredOn: parseDate(j['acquiredOn']),
         notes: str(j['notes']),
@@ -57,15 +78,21 @@ class Animal {
         'name': name,
         'photo': photo,
         'quantity': quantity,
+        'sex': sex.name,
+        if (birthDate != null) 'birthDate': birthDate!.toUtc().toIso8601String(),
         'age': age,
         'acquiredOn': acquiredOn?.toUtc().toIso8601String(),
         'notes': notes,
       };
 
   /// One-line summary passed to the AI as context.
-  String get aiSummary => [
-        '$quantity × ${category.en}',
-        if (breed != null) 'breed: $breed',
-        if (age != null) 'age: $age',
-      ].join(', ');
+  String get aiSummary {
+    final m = ageInMonths();
+    return [
+      '$quantity × ${category.en}',
+      if (sex != AnimalSex.unknown) 'sex: ${sex.name}',
+      if (breed != null) 'breed: $breed',
+      if (m != null) 'age: ${m ~/ 12} years ${m % 12} months',
+    ].join(', ');
+  }
 }

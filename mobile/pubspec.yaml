@@ -26,6 +26,10 @@ dependencies:
   record: any
   audioplayers: any
   geolocator: any
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.2.0
+  flutter_local_notifications: ^19.4.0
+  timezone: ^0.10.0
 
 dev_dependencies:
   flutter_test:

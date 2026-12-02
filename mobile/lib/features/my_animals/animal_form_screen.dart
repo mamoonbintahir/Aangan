@@ -18,7 +18,8 @@ import '../../data/models/animal.dart';
 import '../../data/providers.dart';
 import 'animal_providers.dart';
 
-/// Add or edit an animal / group. Only category is required.
+/// Add or edit an animal / group. Category, sex and age are required
+/// (age drives expected breeding dates and AI advice).
 class AnimalFormScreen extends ConsumerStatefulWidget {
   const AnimalFormScreen({super.key, this.animalId});
 
@@ -43,6 +44,11 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
   bool _loading = false;
   bool _saving = false;
   bool _categoryError = false;
+  AnimalSex? _sex;
+  bool _sexError = false;
+  bool _ageInYears = true;
+  DateTime? _dob; // exact date of birth when the owner knows it
+  bool _ageError = false;
 
   @override
   void initState() {
@@ -62,7 +68,13 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
       _categoryId = a.categoryId;
       _name.text = a.name ?? '';
       _breed.text = a.breed ?? '';
-      _age.text = a.age ?? '';
+      _sex = a.sex;
+      _dob = a.birthDate;
+      final m = a.ageInMonths();
+      if (m != null) {
+        _ageInYears = m >= 24;
+        _age.text = '${_ageInYears ? m ~/ 12 : m}';
+      }
       _qty.text = '${a.quantity}';
       _notes.text = a.notes ?? '';
       _photo = a.photo;
@@ -100,17 +112,53 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
 
   String? _opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
+  Future<void> _pickDob() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _dob ?? now.subtract(const Duration(days: 365)),
+      firstDate: DateTime(now.year - 40),
+      lastDate: now,
+      helpText: context.tr('dob'),
+    );
+    if (d == null) return;
+    final m = (now.year - d.year) * 12 + now.month - d.month - (now.day < d.day ? 1 : 0);
+    setState(() {
+      _dob = d;
+      _ageError = false;
+      _ageInYears = m >= 24;
+      _age.text = '${_ageInYears ? m ~/ 12 : (m < 0 ? 0 : m)}';
+    });
+  }
+
+  /// Birth date from the exact date, or estimated from the age entered.
+  DateTime? _birthDate() {
+    if (_dob != null) return _dob;
+    final n = int.tryParse(_age.text.trim());
+    if (n == null || n < 0) return null;
+    if (_ageInYears ? n > 40 : n > 480) return null;
+    final now = DateTime.now();
+    return _ageInYears ? DateTime(now.year - n, now.month, now.day) : DateTime(now.year, now.month - n, now.day);
+  }
+
   Future<void> _save() async {
     final valid = _form.currentState!.validate();
-    setState(() => _categoryError = _categoryId == null);
-    if (!valid || _categoryId == null) return;
+    final birth = _birthDate();
+    setState(() {
+      _categoryError = _categoryId == null;
+      _sexError = _sex == null;
+      _ageError = birth == null;
+    });
+    if (!valid || _categoryId == null || _sex == null || birth == null) return;
     setState(() => _saving = true);
     final animal = Animal(
       id: _existing?.id ?? MockIds.next('a'),
       categoryId: _categoryId!,
       name: _opt(_name),
       breed: _opt(_breed),
-      age: _opt(_age),
+      sex: _sex!,
+      birthDate: birth,
+      age: _existing?.age,
       quantity: int.tryParse(_qty.text.trim()) ?? 1,
       notes: _opt(_notes),
       photo: _photo,
@@ -285,14 +333,79 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: AppTextField(
-                      label: context.tr('age_optional'),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(context.tr('sex_required'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final s in AnimalSex.values)
+                    ChoiceChip(
+                      label: Text(context.tr('sex_${s.name}')),
+                      selected: _sex == s,
+                      onSelected: (_) => setState(() {
+                        _sex = s;
+                        _sexError = false;
+                      }),
+                    ),
+                ],
+              ),
+              if (_sexError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(context.tr('v_sex'), style: const TextStyle(color: AppColors.error)),
+                ),
+              const SizedBox(height: 16),
+              Text(context.tr('age_required'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 110,
+                    child: TextField(
                       controller: _age,
-                      hint: context.tr('age_hint'),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                      decoration: InputDecoration(
+                        hintText: '0',
+                        errorText: _ageError ? context.tr('v_age') : null,
+                        errorMaxLines: 3,
+                      ),
+                      onChanged: (_) => setState(() {
+                        _dob = null; // typing an age replaces the exact date
+                        _ageError = false;
+                      }),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SegmentedButton<bool>(
+                      segments: [
+                        ButtonSegment(value: false, label: Text(context.tr('months'))),
+                        ButtonSegment(value: true, label: Text(context.tr('years'))),
+                      ],
+                      selected: {_ageInYears},
+                      onSelectionChanged: (s) => setState(() {
+                        _ageInYears = s.first;
+                        _dob = null;
+                      }),
                     ),
                   ),
                 ],
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _pickDob,
+                  icon: const Icon(Icons.cake_outlined),
+                  label: Text(_dob == null
+                      ? context.tr('dob_known')
+                      : context.trf('born_on', {'date': Fmt.date(_dob!)})),
+                ),
               ),
               const SizedBox(height: 16),
               Text(context.tr('acquired_optional'), style: const TextStyle(fontWeight: FontWeight.w600)),

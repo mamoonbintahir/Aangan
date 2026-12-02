@@ -6,6 +6,8 @@ library;
 import '../catalog.dart';
 import '../models/animal.dart';
 import '../models/app_user.dart';
+import '../models/breeding.dart';
+import '../models/post.dart';
 import '../models/chat.dart';
 import '../models/listing.dart';
 import '../models/reminder.dart';
@@ -27,6 +29,9 @@ abstract class AuthRepository {
   /// Sends an OTP. Returns a verification id (also kept internally).
   /// [onAutoVerified] fires if Android verifies the SMS automatically.
   Future<String> sendOtp(String phoneE164, {bool resend = false, void Function(AppUser user)? onAutoVerified});
+
+  /// Free sign-in with a Google account (production). Returns the user.
+  Future<AppUser> signInWithGoogle();
 
   /// Verifies the code for the last [sendOtp] call.
   Future<AppUser> verifyOtp({required String verificationId, required String code});
@@ -111,6 +116,30 @@ abstract class PlannerRepository {
 
 abstract class WeatherRepository {
   Future<WeatherInfo> forCity(String city);
+}
+
+abstract class BreedingRepository {
+  Future<BreedingSummary> summary(String animalId);
+  Future<BreedingRecord> save(BreedingRecord record);
+  Future<void> delete(String id);
+
+  /// Expected births/hatches across all animals.
+  Future<List<BreedingRecord>> upcoming();
+}
+
+abstract class FeedRepository {
+  Future<PagedResult<Post>> feed({int page = 0, int pageSize = 15});
+  Future<Post?> post(String id);
+  Future<Post> create({String text = '', List<String> photos = const [], String? animalId});
+  Future<void> delete(String id);
+
+  /// Returns the new like count.
+  Future<int> setLiked(String id, bool liked);
+  Future<List<PostComment>> comments(String postId);
+  Future<PostComment> addComment(String postId, String text);
+  Future<void> deleteComment(String id);
+  Future<void> reportPost(String id, String reason);
+  Future<void> blockUser(String userId);
 }
 
 abstract class CatalogRepository {

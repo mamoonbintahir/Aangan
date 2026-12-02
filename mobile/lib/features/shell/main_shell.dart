@@ -36,6 +36,11 @@ class MainShell extends StatelessWidget {
             label: context.tr('nav_animals'),
           ),
           NavigationDestination(
+            icon: const Icon(Icons.forum_outlined),
+            selectedIcon: const Icon(Icons.forum),
+            label: context.tr('nav_community'),
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.person_outline),
             selectedIcon: const Icon(Icons.person),
             label: context.tr('nav_profile'),

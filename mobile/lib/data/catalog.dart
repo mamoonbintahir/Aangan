@@ -2,6 +2,8 @@
 /// backend (admin-managed) and this file becomes the offline fallback.
 library;
 
+import 'reproduction.dart';
+
 enum AnimalGroup { birds, livestock }
 
 class AnimalCategory {
@@ -12,6 +14,7 @@ class AnimalCategory {
     required this.ur,
     required this.emoji,
     required this.breeds,
+    this.reproOverride,
   });
 
   final String id;
@@ -20,6 +23,10 @@ class AnimalCategory {
   final String ur;
   final String emoji;
   final List<String> breeds;
+  final Repro? reproOverride;
+
+  /// Gestation/incubation figures (server value, else built-in default).
+  Repro? get repro => reproOverride ?? reproDefaults[id];
 
   String label(String lang) => lang == 'ur' ? ur : en;
 
@@ -30,6 +37,7 @@ class AnimalCategory {
         ur: (j['ur'] as String?) ?? j['en'] as String,
         emoji: (j['emoji'] as String?) ?? '🐾',
         breeds: ((j['breeds'] as List?) ?? const []).cast<String>(),
+        reproOverride: j['repro'] is Map ? Repro.fromJson(Map<String, dynamic>.from(j['repro'] as Map)) : null,
       );
 }
 

@@ -22,7 +22,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _form = GlobalKey<FormState>();
   late final AppUser? _user = ref.read(sessionProvider).user;
   late final _name = TextEditingController(text: _user?.name ?? '');
-  late final _phone = TextEditingController(text: _user == null ? '' : PkPhone.display(_user.phone));
+  late final _phone =
+      TextEditingController(text: _user == null || _user.phone.isEmpty ? '' : PkPhone.display(_user.phone));
   late String? _city = _user?.city;
   late Interest? _interest = _user?.interest;
   bool _saving = false;
@@ -40,7 +41,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     setState(() => _saving = true);
     try {
       await ref.read(sessionProvider.notifier).updateUser(
-            user.copyWith(name: _name.text.trim(), city: _city, interest: _interest),
+            user.copyWith(
+              name: _name.text.trim(),
+              city: _city,
+              interest: _interest,
+              phone: PkPhone.normalize(_phone.text),
+            ),
           );
       if (!mounted) return;
       showSnack(context, context.tr('saved_ok'));
@@ -65,11 +71,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               AppTextField(label: context.tr('your_name'), controller: _name, validatorKey: Validators.name),
               const SizedBox(height: 16),
               AppTextField(
-                label: context.tr('phone_number'),
+                label: context.tr('contact_phone'),
                 controller: _phone,
-                enabled: false,
+                keyboardType: TextInputType.phone,
                 textDirection: TextDirection.ltr,
-                helper: context.tr('phone_locked'),
+                validatorKey: Validators.phone,
+                helper: context.tr('contact_phone_help'),
               ),
               const SizedBox(height: 16),
               CityField(city: _city, onChanged: (c) => setState(() => _city = c)),

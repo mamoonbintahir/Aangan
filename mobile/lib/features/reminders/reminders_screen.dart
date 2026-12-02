@@ -13,6 +13,7 @@ import '../../data/mock/mock_data.dart';
 import '../../data/models/reminder.dart';
 import '../../data/providers.dart';
 import '../my_animals/animal_providers.dart';
+import 'notification_sync.dart';
 import 'reminder_providers.dart';
 
 /// User-created reminders only — the app never invents care schedules.
@@ -75,6 +76,7 @@ class RemindersScreen extends ConsumerWidget {
                         ? null
                         : (v) async {
                             await ref.read(reminderRepositoryProvider).save(r.copyWith(enabled: v));
+                            syncLocalNotifications(ref);
                             ref.invalidate(remindersProvider);
                           },
                   ),
@@ -150,6 +152,7 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
     );
     try {
       await ref.read(reminderRepositoryProvider).save(r);
+      syncLocalNotifications(ref);
       ref.invalidate(remindersProvider);
       // Ask for notification permission now that the user wants a reminder.
       final allowed = await ref.read(pushServiceProvider).requestPermission();
@@ -166,6 +169,7 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
 
   Future<void> _delete() async {
     await ref.read(reminderRepositoryProvider).delete(widget.existing!.id);
+    syncLocalNotifications(ref);
     ref.invalidate(remindersProvider);
     if (mounted) Navigator.of(context).pop();
   }

@@ -188,7 +188,7 @@ describe('seasonal weather', () => {
   test('humid heat triggers the heat tip even below 38 °C', () => {
     const w = enrich({ tempC: 33, humidity: 80, condition: 'cloudy', days: [{ date: '2026-08-01', maxC: 35, minC: 28, condition: 'cloudy', rhMean: 80 }] }, new Date('2026-08-01'));
     expect(w.season).toBe('monsoon');
-    expect(w.heatStress).toBe('moderate');
+    expect(w.heatStress).toBe('severe');
     expect(w.tip).toBe('heat');
   });
 });

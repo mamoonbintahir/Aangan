@@ -38,7 +38,7 @@ void main() {
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text('Sign in to Aangan'), findsOneWidget);
 
     // Invalid number shows a validation error.
     await tester.enterText(find.byType(TextFormField), '12345');

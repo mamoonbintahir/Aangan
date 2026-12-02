@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/models/breeding.dart';
 import '../../features/ai/ai_home_screen.dart';
 import '../../features/ai/chat_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/otp_screen.dart';
 import '../../features/auth/session_controller.dart';
+import '../../features/breeding/breeding_form_screen.dart';
+import '../../features/community/compose_post_screen.dart';
+import '../../features/community/feed_screen.dart';
+import '../../features/community/post_detail_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/home/weather_screen.dart';
 import '../../features/market/listing_detail_screen.dart';
 import '../../features/market/market_screen.dart';
 import '../../features/market/my_listings_screen.dart';
@@ -87,6 +93,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: Routes.animals, builder: (_, __) => const AnimalsScreen()),
           ]),
           StatefulShellBranch(routes: [
+            GoRoute(path: Routes.community, builder: (_, __) => const FeedScreen()),
+          ]),
+          StatefulShellBranch(routes: [
             GoRoute(path: Routes.profile, builder: (_, __) => const ProfileScreen()),
           ]),
         ],
@@ -112,6 +121,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'edit',
             builder: (_, s) => AnimalFormScreen(animalId: s.pathParameters['id']),
+          ),
+          GoRoute(
+            path: 'breeding',
+            builder: (_, s) => BreedingFormScreen(
+              animalId: s.pathParameters['id']!,
+              record: s.extra is BreedingRecord ? s.extra as BreedingRecord : null,
+            ),
           ),
         ],
       ),
@@ -151,6 +167,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/reminders',
         builder: (_, s) => RemindersScreen(animalId: s.uri.queryParameters['animal']),
       ),
+      GoRoute(path: '/post/:id', builder: (_, s) => PostDetailScreen(postId: s.pathParameters['id']!)),
+      GoRoute(
+        path: '/compose',
+        builder: (_, s) => ComposePostScreen(animalId: s.uri.queryParameters['animal']),
+      ),
+      GoRoute(path: Routes.weather, builder: (_, __) => const WeatherScreen()),
       GoRoute(path: Routes.editProfile, builder: (_, __) => const EditProfileScreen()),
       GoRoute(
         path: Routes.languageSettings,

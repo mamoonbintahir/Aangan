@@ -35,7 +35,7 @@ router.get('/weather', ah(async (req, res) => {
 /** Image upload (listing photos, animal photos, AI questions). Returns { url }. */
 router.post('/uploads/image', limits.writes, imageUpload.single('file'), ah(async (req, res) => {
   if (!req.file) throw errors.badRequest('file_required', 'Attach an image in the "file" field');
-  const folder = ['listings', 'animals', 'ai'].includes(req.query.folder) ? req.query.folder : 'misc';
+  const folder = ['listings', 'animals', 'ai', 'posts'].includes(req.query.folder) ? req.query.folder : 'misc';
   try {
     const url = await storeImage(req.file.buffer, { folder, baseUrl: `${req.protocol}://${req.get('host')}` });
     created(res, { url });

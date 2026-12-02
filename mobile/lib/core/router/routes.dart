@@ -29,6 +29,15 @@ class Routes {
   static const addAnimal = '/animal/new';
   static String animal(String id) => '/animal/$id';
   static String editAnimal(String id) => '/animal/$id/edit';
+  static String addBreeding(String animalId) => '/animal/$animalId/breeding';
+  /// Pass the record as `extra`.
+  static String editBreeding(String animalId) => '/animal/$animalId/breeding';
+
+  // Community, weather
+  static const community = '/community';
+  static String post(String id) => '/post/$id';
+  static String newPost({String? animalId}) => animalId == null ? '/compose' : '/compose?animal=$animalId';
+  static const weather = '/weather';
 
   // AI
   static const ai = '/ai';
