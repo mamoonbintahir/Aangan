@@ -52,3 +52,16 @@ The app's production API code (`ApiAuthRepository`, `ApiListingRepository`, …)
 - Push notification delivery to a device (needs Firebase)
 - Location permission on a device
 - Visual review on low- and mid-range phones with large font sizes
+
+## Update — free-plan release, breeding records, community feed (Dec 2026)
+
+All four CI jobs green on `feature/phase1-2-frontend`:
+
+| Job | Result |
+|---|---|
+| Backend (lint + Jest with MongoDB 7) | pass — includes `breeding_feed.test.js`: goat AI insemination → expected date +150 days, budgie clutch +18 days, averages / hatch rate, privacy, feed (post, like, comment, report, block, admin removal), THI/season, Gemini chat/vision/STT (mocked), cron endpoint, account-deletion counters |
+| Mobile (flutter analyze, 34 tests, release AAB + APK) | pass — new unit tests for gestation/incubation figures, breeding stats, age, seasons, THI bands and climate-based demo weather |
+| End-to-end (real backend ↔ app API code) | pass — breeding records with photo upload and expected dates; community feed end to end; required age/sex on animals |
+| Admin (Vitest + Vite build) | pass — new Community posts page, gestation days on categories |
+
+Not testable in CI (verify on a real phone with `RELEASE_CHECKLIST.md`): Google sign-in (needs your Firebase project + SHA fingerprints), Urdu speech recognition / read-aloud (depends on the phone's speech services), scheduled notifications firing with the app closed.
