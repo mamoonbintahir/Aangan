@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Users from './pages/Users.jsx';
 import Listings from './pages/Listings.jsx';
+import Posts from './pages/Posts.jsx';
 import Reports from './pages/Reports.jsx';
 import Categories from './pages/Categories.jsx';
 import AiSettings from './pages/AiSettings.jsx';
@@ -49,6 +50,7 @@ export default function App() {
         <NavLink to="/" end>Dashboard</NavLink>
         <NavLink to="/reports">Reports</NavLink>
         <NavLink to="/listings">Listings</NavLink>
+        <NavLink to="/posts">Community posts</NavLink>
         <NavLink to="/users">Users</NavLink>
         <NavLink to="/feedback">Feedback</NavLink>
         {isAdmin && <NavLink to="/categories">Categories &amp; breeds</NavLink>}
@@ -62,6 +64,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/listings" element={<Listings />} />
+          <Route path="/posts" element={<Posts />} />
           <Route path="/users" element={<Users me={me} />} />
           <Route path="/feedback" element={<Feedback />} />
           {isAdmin && <Route path="/categories" element={<Categories />} />}

@@ -6,7 +6,7 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: starter # free instances sleep after 15 min (first request then takes ~1 min)
+    plan: free # sleeps after 15 min idle; first request then takes ~1 min. Keep awake with cron-job.org (see LAUNCH_GUIDE)
     region: singapore # closest Render region to Pakistan
     healthCheckPath: /health
     autoDeploy: true
@@ -23,12 +23,18 @@ services:
         generateValue: true
       - key: CLOUDINARY_URL
         sync: false
-      - key: OPENAI_API_KEY
+      - key: GEMINI_API_KEY # free key from aistudio.google.com
+        sync: false
+      - key: CRON_SECRET # cron-job.org sends this in the x-cron-secret header
+        generateValue: true
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: PUBLIC_BASE_URL
         sync: false
       - key: CORS_ORIGINS
         sync: false
       - key: ENABLE_JOBS
-        value: 'true'
+        value: 'false' # free instances sleep, so jobs are triggered by cron-job.org instead
 
   - type: web
     name: aangan-admin

@@ -14,10 +14,11 @@
 
 <h2>1. Information we collect</h2>
 <ul>
-  <li><strong>Account:</strong> your mobile number (verified by SMS through Google Firebase), name, city, interests and language.</li>
+  <li><strong>Account:</strong> when you sign in with Google (through Google Firebase) we receive your Google account ID, email address and name. You add a contact mobile number, city, interests and language. Your email is used only for sign-in and support and is never shown to other users.</li>
   <li><strong>Marketplace listings you publish:</strong> title, animal details, price, city, description and photos. Published listings and your name and phone number are visible to other users so buyers can contact you.</li>
-  <li><strong>My Animals, notes and reminders:</strong> private records you choose to add. Only you can see them.</li>
-  <li><strong>AI assistant:</strong> the questions you type or speak, photos you attach, and the answers. Voice recordings are sent for speech-to-text and are not stored by Aangan after transcription.</li>
+  <li><strong>My Animals, notes, reminders and breeding records:</strong> private records you choose to add (for example sex, date of birth, crosses or inseminations, births, clutches and their photos). Only you can see them, unless you choose to share an animal in a community post.</li>
+  <li><strong>Community posts:</strong> the text, photos, likes and comments you post, and a summary of any animal you choose to share (name, breed, sex, age, number of births). These are visible to other Aangan users along with your name and city.</li>
+  <li><strong>AI assistant:</strong> the questions you type or speak, photos you attach, and the answers. Voice is normally converted to text by your phone's own speech service (for example Google's speech services on Android) and read aloud by your phone's text-to-speech; only if your phone cannot do this is the recording sent to our server for transcription and then discarded.</li>
   <li><strong>Space Planner designs</strong> you save.</li>
   <li><strong>Location (optional):</strong> only if you tap "Allow location", to choose your nearest city. We store the city, not your coordinates.</li>
   <li><strong>Device push token</strong> to deliver reminders and alerts you turn on.</li>
@@ -33,13 +34,14 @@
 </ul>
 
 <h2>3. Service providers</h2>
-<p>We use trusted providers to operate the service, who process data on our behalf: Google Firebase (phone sign-in, push notifications), MongoDB Atlas (database), Cloudinary (photo storage), OpenAI (AI answers, speech-to-text and text-to-speech), Open-Meteo (weather by city, no personal data) and our hosting provider. Data may be processed outside Pakistan.</p>
+<p>We use trusted providers to operate the service, who process data on our behalf: Google Firebase (Google sign-in, push notifications), MongoDB Atlas (database), Cloudinary (photo storage), Google Gemini API (AI answers and photo checks), Open-Meteo and MET Norway (weather by city, no personal data) and our hosting provider (Render). Data may be processed outside Pakistan.</p>
+<p><strong>About the AI:</strong> we use the free tier of the Google Gemini API. Under Google's terms for that tier, the questions and photos sent to the AI may be reviewed and used by Google to improve its products. Please do not type personal details (such as CNIC, address or phone numbers) into the AI assistant.</p>
 
 <h2>4. Retention</h2>
 <ul>
   <li>Your data is kept while your account is active.</li>
-  <li>AI conversations, animals, reminders and designs are kept until you delete them or your account.</li>
-  <li>When you delete your account, your profile and all related data (listings, animals, reminders, saved items, AI conversations, designs) are deleted immediately from our database; backups are overwritten within 30 days.</li>
+  <li>AI conversations, animals, breeding records, reminders, community posts and designs are kept until you delete them or your account.</li>
+  <li>When you delete your account, your profile and all related data (listings, animals, breeding records, reminders, community posts, likes and comments, saved items, AI conversations, designs) are deleted immediately from our database; backups are overwritten within 30 days.</li>
   <li>Reports you submitted may be kept for up to 1 year for safety purposes, without your identity after account deletion.</li>
 </ul>
 
@@ -66,10 +68,12 @@
 <section id="urdu" dir="rtl" lang="ur">
 <h1>آنگن پرائیویسی پالیسی (خلاصہ)</h1>
 <ul>
-  <li>ہم آپ کا موبائل نمبر (SMS سے تصدیق شدہ)، نام، شہر اور دلچسپی محفوظ کرتے ہیں۔</li>
+  <li>گوگل سائن اِن سے ہمیں آپ کا ای میل اور نام ملتا ہے؛ آپ رابطہ نمبر، شہر اور دلچسپی خود شامل کرتے ہیں۔ ای میل دوسرے صارفین کو نہیں دکھایا جاتا۔</li>
+  <li>کمیونٹی پوسٹس، تصاویر اور تبصرے دوسرے صارفین آپ کے نام اور شہر کے ساتھ دیکھ سکتے ہیں۔</li>
+  <li>AI کے لیے گوگل Gemini کا مفت ورژن استعمال ہوتا ہے؛ گوگل سوالات کو اپنی سروس بہتر بنانے کے لیے استعمال کر سکتا ہے، اس لیے AI میں ذاتی معلومات نہ لکھیں۔</li>
   <li>آپ کے شائع کردہ اشتہارات، نام اور نمبر دوسرے صارفین دیکھ سکتے ہیں تاکہ خریدار رابطہ کر سکیں۔</li>
   <li>"میرے جانور"، نوٹس، یاددہانیاں، AI گفتگو اور محفوظ ڈیزائن صرف آپ کے لیے ہیں۔</li>
-  <li>آواز کو صرف متن میں بدلنے کے لیے بھیجا جاتا ہے، آنگن اسے محفوظ نہیں رکھتا۔</li>
+  <li>آواز عام طور پر آپ کے فون پر ہی متن میں بدلی جاتی ہے؛ آنگن آواز محفوظ نہیں رکھتا۔</li>
   <li>لوکیشن اختیاری ہے اور صرف قریبی شہر منتخب کرنے کے لیے استعمال ہوتی ہے۔</li>
   <li>ہم آپ کی ذاتی معلومات کبھی فروخت نہیں کرتے۔</li>
   <li>آپ ایپ میں <em>پروفائل ← پرائیویسی ← میرا اکاؤنٹ حذف کریں</em> سے اکاؤنٹ اور تمام ڈیٹا حذف کر سکتے ہیں۔</li>

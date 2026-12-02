@@ -16,6 +16,7 @@ export default function Dashboard() {
   const stats = [
     ['Users', s.users], ['New users (7 days)', s.newUsers], ['Active listings', s.activeListings],
     ['New listings (7 days)', s.newListings], ['Sold', s.soldListings], ['Open reports', s.openReports],
+    ['Community posts', s.posts ?? 0], ['Breeding records', s.breedingRecords ?? 0],
     ['Animals recorded', s.animals], ['AI conversations', s.conversations], ['New feedback', s.newFeedback],
   ];
 

@@ -7,7 +7,7 @@ Aangan is an Android app for people in Pakistan who keep, buy or sell birds and 
 | Part | Stack | Folder |
 |---|---|---|
 | Mobile app | Flutter · Riverpod · GoRouter · Firebase Auth/Messaging | `mobile/` |
-| Backend API | Node.js 22 · Express · MongoDB (Mongoose) · Firebase Admin · OpenAI · Cloudinary | `backend/` |
+| Backend API | Node.js 22 · Express · MongoDB (Mongoose) · Firebase Admin · Google Gemini (free tier; OpenAI optional) · Cloudinary | `backend/` |
 | Admin panel | React 18 · Vite | `admin/` |
 | Docs | Requirements, architecture, launch guide, Play Store material | `documentation/` |
 
@@ -38,7 +38,7 @@ mobile/          Flutter app
 backend/
   src/routes       REST API (/api/v1), admin API
   src/services     AI (safety prompt, fallback), planner, reminders, catalog
-  src/integrations OpenAI, Firebase, Cloudinary, weather (Open-Meteo + MET Norway fallback)
+  src/integrations Gemini/OpenAI (llm.js picks), Firebase, Cloudinary, weather (Open-Meteo + MET Norway fallback)
   tests/           Jest integration tests
   public/          privacy policy, terms, account-deletion pages (served at /privacy, /terms, /account-deletion)
   docs/openapi.yaml  API docs (served at /docs)
@@ -72,7 +72,7 @@ flutter run                                   # demo mode: fake data, no backend
 # against a local backend (AUTH_MODE=dev, OTP 123456, emulator → host):
 flutter run --dart-define=USE_MOCKS=false --dart-define=API_BASE_URL=http://10.0.2.2:4000/api/v1
 
-# production-like (real SMS login):
+# production-like (Google sign-in through Firebase):
 flutter run --dart-define=USE_MOCKS=false --dart-define=API_BASE_URL=https://<your-api>/api/v1 \
   --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=... \
   --dart-define=FIREBASE_MESSAGING_SENDER_ID=... --dart-define=FIREBASE_PROJECT_ID=... \

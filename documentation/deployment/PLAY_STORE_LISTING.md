@@ -84,21 +84,22 @@ AI guidance is general information, not a veterinary diagnosis. For emergencies,
 - Digital purchases: **No**
 
 ## Data safety form
-**Does your app collect or share user data?** Yes, collects. **Shared with third parties?** No (service providers processing on our behalf are not "sharing" under Play's definition). **Encrypted in transit:** Yes. **Users can request deletion:** Yes (in-app + web URL).
+**Does your app collect or share user data?** Yes, collects. **Shared with third parties?** Yes — declare **Messages → Other in-app messages** and **Photos** as *shared* (purpose: App functionality), because AI questions and photos go to the Google Gemini API free tier, where Google may use them to improve its products. Everything else is processed only by service providers on our behalf, which Play does not count as sharing. **Encrypted in transit:** Yes. **Users can request deletion:** Yes (in-app + web URL).
 
 | Data type | Collected | Optional? | Purpose |
 |---|---|---|---|
 | Personal info → Name | Yes | Required | Account management, App functionality |
-| Personal info → Phone number | Yes | Required | Account management (sign-in), App functionality (buyers contact sellers) |
+| Personal info → Email address | Yes | Required | Account management (Google sign-in) — never shown to other users |
+| Personal info → Phone number | Yes | Required | App functionality (buyers contact sellers; shown on listings) |
 | Location → Approximate location | Yes | Optional | App functionality (choose nearest city) — only the city is stored |
 | Photos and videos → Photos | Yes | Optional | App functionality (listing/animal photos, AI photo questions) |
-| Audio → Voice or sound recordings | Yes | Optional | App functionality (voice questions to AI; processed, not stored) |
+| Audio → Voice or sound recordings | Yes | Optional | App functionality (voice questions; usually processed on the phone, otherwise transcribed and not stored) |
 | Messages → Other in-app messages | Yes | Optional | App functionality (AI assistant conversations) |
-| App activity → Other user-generated content | Yes | Optional | App functionality (listings, animal records, notes, reminders, reports) |
+| App activity → Other user-generated content | Yes | Optional | App functionality (listings, community posts and comments, animal and breeding records, notes, reminders, reports) |
 | App info and performance → Crash logs / Diagnostics | Yes | Required | Analytics/diagnostics (server error logs, no content) |
 | Device or other IDs | Yes | Optional | App functionality (push notification token) |
 
-Not collected: email (users), financial info, health info (human), contacts, calendar, web history, precise location.
+Not collected: financial info, health info (human), contacts, calendar, web history, precise location.
 
 ## Permissions declared (and why)
 | Permission | Why | When asked |
@@ -106,5 +107,6 @@ Not collected: email (users), financial info, health info (human), contacts, cal
 | INTERNET | Talk to the Aangan server | — |
 | RECORD_AUDIO | Ask the AI by voice | First tap on the microphone |
 | ACCESS_COARSE_LOCATION | Choose nearest city (optional) | Only when tapping "Allow location" |
-| POST_NOTIFICATIONS (Android 13+) | Reminders and alerts | When creating a reminder or enabling notifications |
+| POST_NOTIFICATIONS (Android 13+) | Reminders, expected birth/hatch dates and alerts | When the first reminder or breeding record is scheduled |
+| RECEIVE_BOOT_COMPLETED | Restore scheduled reminders after the phone restarts | — (no prompt) |
 | Camera/photos | Photo picker / camera intents via system UI | When adding a photo (no permission needed for the Android photo picker) |

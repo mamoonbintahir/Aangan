@@ -1,8 +1,23 @@
-# Aangan — Launch Guide (from zero to Google Play)
+# Aangan — Launch Guide (from zero to Google Play, all free plans)
 
 Follow the steps in order. Each step says exactly where to click and what to copy.
-Total cost to start: **$25 one-time** (Google Play) + **~$7/month** (Render Starter) + OpenAI usage.
-Everything else has a free tier.
+
+**Total cost: $25 one-time** for the Google Play developer account. Google charges this to every
+developer and it cannot be avoided. **Everything else below is on a free plan with no card needed**:
+
+| Service | What it does | Free plan |
+|---|---|---|
+| MongoDB Atlas M0 | database | 512 MB storage |
+| Firebase (Spark) | Google sign-in + push notifications | free (we do **not** use SMS OTP, which needs the paid Blaze plan) |
+| Cloudinary Free | photos | 25 credits / month |
+| Google Gemini API (AI Studio) | AI answers, photo checks, listing help | free tier with daily limits |
+| Phone's own speech engine | Urdu voice input and read-aloud | free, on the device |
+| Render Free | API + admin panel | 750 hours / month; sleeps after 15 min idle |
+| cron-job.org | daily weather alerts, keeps API warm | free |
+| Open-Meteo + MET Norway | weather | free, no key |
+
+Reminders and expected birth / hatch dates are scheduled **on the phone** (no server cost), so they
+work even while the free server sleeps.
 
 You will collect these values along the way — keep them in a private note:
 
@@ -12,9 +27,10 @@ You will collect these values along the way — keep them in a private note:
 | B | Firebase service account (base64) | Render → `FIREBASE_SERVICE_ACCOUNT_BASE64` |
 | C | Firebase app config (apiKey, appId, senderId, projectId, storageBucket) | GitHub → Variables |
 | D | Cloudinary URL | Render → `CLOUDINARY_URL` |
-| E | OpenAI API key | Render → `OPENAI_API_KEY` |
+| E | Gemini API key | Render → `GEMINI_API_KEY` |
 | F | Backend URL (e.g. `https://aangan-api.onrender.com`) | GitHub → Variable `API_BASE_URL` |
 | G | Upload keystore + passwords | GitHub → Secrets |
+| H | `CRON_SECRET` (Render generates it) | cron-job.org header |
 
 ---
 
@@ -30,11 +46,11 @@ You will collect these values along the way — keep them in a private note:
    ```
    → this is **value A**.
 
-## 2. Firebase (phone login + push notifications) — free tier
+## 2. Firebase (Google sign-in + push notifications) — free Spark plan
 
-1. <https://console.firebase.google.com> → *Add project* → name `Aangan` → Google Analytics optional → *Create*.
-2. **Build → Authentication → Get started → Sign-in method → Phone → Enable → Save.**
-   - Optional for testing without SMS cost: *Phone numbers for testing* → add `+92 300 0000000` with code `123456`.
+1. <https://console.firebase.google.com> → *Add project* → name `Aangan` → Google Analytics optional → *Create*. Stay on the **Spark (free)** plan.
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable** → choose a support email → *Save*.
+   (Do not enable *Phone*: SMS verification requires the paid Blaze plan.)
 3. **Project settings (gear) → General → Your apps → Android icon**:
    - Android package name: **`pk.aangan.app`** (must match exactly)
    - App nickname: Aangan → *Register app*.
@@ -45,7 +61,7 @@ You will collect these values along the way — keep them in a private note:
      - `project_id` → **FIREBASE_PROJECT_ID**
      - `storage_bucket` → **FIREBASE_STORAGE_BUCKET**
      → these are **values C** (public identifiers, not secrets).
-4. **SHA fingerprints** (required for phone auth on Android) — after step 6 (keystore) and after Play App Signing is enabled (step 9):
+4. **SHA fingerprints — required, or Google sign-in fails with an error.** After step 6 (keystore) and after Play App Signing is enabled (step 9):
    *Project settings → Your apps → Android → Add fingerprint* and add:
    - SHA-1 and SHA-256 of your **upload key** (step 6 prints them), and
    - SHA-1 and SHA-256 of the **App signing key** from *Play Console → Test and release → Setup → App signing*.
@@ -53,18 +69,22 @@ You will collect these values along the way — keep them in a private note:
    - macOS/Linux: `base64 -w0 aangan-firebase-adminsdk.json` (macOS: `base64 -i aangan-firebase-adminsdk.json | tr -d '\n'`)
    - Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("aangan-firebase-adminsdk.json"))`
    → **value B**. Keep the JSON file secret; never commit it.
-6. Phone auth on real devices also needs **Play Integrity**: *Google Cloud Console → APIs & Services → Enable "Play Integrity API"* for the same project.
 
 ## 3. Cloudinary (photo storage) — free
 
 1. <https://cloudinary.com/users/register_free> → sign up.
 2. Dashboard → **API environment variable** → copy `cloudinary://KEY:SECRET@CLOUD_NAME` → **value D**.
 
-## 4. OpenAI (AI answers + Urdu voice) — pay per use
+## 4. Google Gemini API key (AI) — free
 
-1. <https://platform.openai.com> → sign up → *Billing* → add a payment method and a monthly **usage limit** (e.g. $20).
-2. *API keys* → *Create new secret key* → copy → **value E**.
-   Without this key the app still works, but AI gives basic built-in answers and voice is disabled.
+1. <https://aistudio.google.com/apikey> → sign in with a Google account → **Create API key** → choose (or create) a Google Cloud project → copy the key → **value E**.
+2. No billing account is needed. The free tier has per-minute and per-day limits; if they are hit, the app shows a friendly "AI is busy, try again" message and everything else keeps working.
+3. On the free tier Google may use prompts to improve its products. The app's privacy policy already says this, and the app tells users not to type personal details into the AI.
+   Without this key the app still works, but the AI gives basic built-in answers.
+
+Voice: the app uses the phone's own speech recognition and text-to-speech (free). For Urdu voice,
+the phone needs the Urdu language for *Speech Services by Google* (most Android phones have it;
+users can add it in *Settings → System → Languages*). If it is missing, the app falls back to typing.
 
 ## 5. Deploy the backend + admin panel on Render
 
@@ -74,10 +94,12 @@ You will collect these values along the way — keep them in a private note:
    - `MONGODB_URI` = A
    - `FIREBASE_SERVICE_ACCOUNT_BASE64` = B
    - `CLOUDINARY_URL` = D
-   - `OPENAI_API_KEY` = E
+   - `GEMINI_API_KEY` = E
+   - `PUBLIC_BASE_URL` = `https://aangan-api.onrender.com`
    - `CORS_ORIGINS` = the admin URL (fill after first deploy, e.g. `https://aangan-admin.onrender.com`)
    - `VITE_API_BASE_URL` (admin) = `https://aangan-api.onrender.com/api/v1`
-   - Also add `SUPPORT_EMAIL` = your support email (Environment tab).
+   - `SUPPORT_EMAIL` = your support email.
+   - `CRON_SECRET` is generated automatically — open *aangan-api → Environment* and copy it → **value H**.
 4. *Apply*. When `aangan-api` is live, open `https://aangan-api.onrender.com/health` — you should see `"status":"ok"` and `"db":true`. That URL is **value F**.
 5. Check the legal pages (needed for Play): `/privacy`, `/terms`, `/account-deletion` on that URL.
 6. **Create your admin login** — Render → `aangan-api` → **Shell**:
@@ -88,7 +110,14 @@ You will collect these values along the way — keep them in a private note:
    Then open the admin URL and sign in.
 7. In the admin panel → **AI & safety → Knowledge sources**: review the starter notes (they are drafts), edit with vet-reviewed guidance and *Activate* the ones you trust.
 
-> The `starter` plan keeps the API awake so reminders are delivered on time. The free plan sleeps after 15 minutes (first request then takes ~1 minute and reminders may be late) — fine only for testing.
+8. **Free scheduled jobs with cron-job.org** (<https://cron-job.org> → free account → *Create cronjob*):
+   - **Daily weather alerts:** URL `https://aangan-api.onrender.com/internal/cron/daily`, method **POST**,
+     schedule every day at **06:55** (time zone Asia/Karachi), *Advanced → Headers* → `x-cron-secret` = value H.
+   - **Keep warm (optional):** URL `https://aangan-api.onrender.com/health`, method GET, every **14 minutes** between 07:00 and 23:59.
+     This avoids the ~1 minute wake-up delay during the day while staying inside Render's 750 free hours per month.
+
+> Render Free sleeps after 15 minutes without traffic. The first request after that takes about a minute; the app shows a loading state and retries.
+> Reminders and due-date alerts do not depend on the server — they are scheduled on the phone.
 
 ## 6. Create the app signing (upload) key — once, keep it forever
 
@@ -153,7 +182,7 @@ Then **Actions → CI → Run workflow** (or push any commit). When the *Mobile*
 4. **Grow → Store presence → Main store listing**: paste texts from [`PLAY_STORE_LISTING.md`](PLAY_STORE_LISTING.md), upload icon (512×512), feature graphic (1024×500) and at least 2 phone screenshots.
 5. **Policy → App content** — complete every section:
    - Privacy policy: `https://aangan-api.onrender.com/privacy`
-   - App access: *All or some functionality is restricted* → provide a test phone number + code (Firebase test number from step 2.2) so reviewers can sign in.
+   - App access: *All or some functionality is restricted* → reviewers sign in with **any Google account** (explain: "Tap *Continue with Google*"). No test credentials are needed.
    - Ads: *No ads*
    - Content rating: run the questionnaire (category *Utility/Productivity*; user-generated content and user-to-user contact: **Yes**) — see listing doc.
    - Target audience: 18+ (or 13+ excluding children)
@@ -172,11 +201,15 @@ Then **Actions → CI → Run workflow** (or push any commit). When the *Mobile*
 
 ## Costs at a glance
 
-| Service | Plan | Approx. cost |
+| Service | Plan | Cost |
 |---|---|---|
-| Google Play | developer account | $25 once |
-| Render | API Starter + admin static (free) | ~$7 / month |
-| MongoDB Atlas | M0 | free (upgrade at ~500 MB data) |
-| Firebase | Spark | free; phone SMS beyond free quota are billed (Blaze plan needed for production SMS volume) |
+| Google Play | developer account | **$25 once (unavoidable)** |
+| Render | API Free + admin static Free | free (sleeps after 15 min idle) |
+| MongoDB Atlas | M0 | free (512 MB) |
+| Firebase | Spark — Google sign-in, push | free |
 | Cloudinary | Free | free up to 25 credits/month |
-| OpenAI | pay-as-you-go | roughly $0.001–0.01 per question; voice adds a little; set a usage limit |
+| Gemini API | Free tier | free (rate-limited) |
+| cron-job.org | Free | free |
+| Voice | phone's built-in speech engine | free |
+
+**When you outgrow free:** upgrade Render to Starter (~$7/month) to stop sleeping, and add billing to Gemini for higher limits. No code changes are needed.

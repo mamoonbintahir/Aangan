@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { State } from '../components.jsx';
 
-const empty = { key: '', group: 'birds', en: '', ur: '', emoji: '🐾', breeds: '' };
+const empty = { key: '', group: 'birds', en: '', ur: '', emoji: '🐾', breeds: '', reproDays: '' };
 
 export default function Categories() {
   const [items, setItems] = useState([]);
@@ -26,6 +26,7 @@ export default function Categories() {
     ur: f.ur.trim(),
     emoji: f.emoji.trim() || '🐾',
     breeds: f.breeds.split(',').map((b) => b.trim()).filter(Boolean),
+    reproDays: f.reproDays === '' ? null : Number(f.reproDays),
   });
 
   const save = async (e) => {
@@ -63,6 +64,7 @@ export default function Categories() {
           <input placeholder="Emoji" value={form.emoji} onChange={(e) => setForm({ ...form, emoji: e.target.value })} style={{ width: 80 }} />
         </div>
         <input placeholder="Breeds, comma separated" value={form.breeds} onChange={(e) => setForm({ ...form, breeds: e.target.value })} />
+        <input type="number" min="1" max="400" placeholder="Gestation / incubation days (new categories)" title="Override the built-in gestation or incubation days used for expected birth / hatch dates" value={form.reproDays} onChange={(e) => setForm({ ...form, reproDays: e.target.value })} />
         <div className="notice">Only add species that are legal to keep and trade in Pakistan.</div>
         {error && <p className="error">{error}</p>}
         <div className="row">
@@ -72,7 +74,7 @@ export default function Categories() {
       </form>
       <State loading={loading} error="" empty={!items.length}>
         <table>
-          <thead><tr><th /><th>Category</th><th>Group</th><th>Breeds</th><th>Status</th><th /></tr></thead>
+          <thead><tr><th /><th>Category</th><th>Group</th><th>Breeds</th><th>Days</th><th>Status</th><th /></tr></thead>
           <tbody>
             {items.map((c) => (
               <tr key={c.id}>
@@ -80,9 +82,10 @@ export default function Categories() {
                 <td><strong>{c.en}</strong> · <span dir="rtl">{c.ur}</span><div className="muted">{c.key}</div></td>
                 <td>{c.group}</td>
                 <td className="muted">{c.breeds.join(', ')}</td>
+                <td>{c.reproDays ?? <span className="muted">default</span>}</td>
                 <td><span className={`badge ${c.active ? 'good' : 'bad'}`}>{c.active ? 'active' : 'hidden'}</span></td>
                 <td className="row">
-                  <button className="secondary" onClick={() => { setEditing(c.id); setForm({ key: c.key, group: c.group, en: c.en, ur: c.ur, emoji: c.emoji, breeds: c.breeds.join(', ') }); window.scrollTo(0, 0); }}>Edit</button>
+                  <button className="secondary" onClick={() => { setEditing(c.id); setForm({ key: c.key, group: c.group, en: c.en, ur: c.ur, emoji: c.emoji, breeds: c.breeds.join(', '), reproDays: c.reproDays ?? '' }); window.scrollTo(0, 0); }}>Edit</button>
                   <button className="secondary" onClick={() => toggle(c)}>{c.active ? 'Hide' : 'Show'}</button>
                 </td>
               </tr>
