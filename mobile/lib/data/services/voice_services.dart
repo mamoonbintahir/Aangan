@@ -57,10 +57,13 @@ class DeviceVoiceInput implements VoiceInput {
       if (ok && locale != null) {
         _usingStt = true;
         await _stt.listen(
-          localeId: locale,
-          listenFor: const Duration(seconds: 60),
-          pauseFor: const Duration(seconds: 6),
-          listenOptions: SpeechListenOptions(partialResults: true, cancelOnError: true),
+          listenOptions: SpeechListenOptions(
+            localeId: locale,
+            listenFor: const Duration(seconds: 60),
+            pauseFor: const Duration(seconds: 6),
+            partialResults: true,
+            cancelOnError: true,
+          ),
           onResult: (r) {
             _text = r.recognizedWords;
             onPartial?.call(_text);
