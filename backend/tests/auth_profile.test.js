@@ -63,7 +63,7 @@ describe('profile', () => {
   });
 
   test('validation errors are reported per field', async () => {
-    const res = await api().patch('/api/v1/me').set(auth('03001112233')).send({ name: 'A', city: 'Atlantis' }).expect(400);
+    const res = await api().patch('/api/v1/me').set(auth('03001112233')).send({ name: 'A', city: '<script>1</script>' }).expect(400);
     expect(res.body.error.code).toBe('validation_error');
     expect(res.body.error.details.map((d) => d.path)).toEqual(expect.arrayContaining(['name', 'city']));
   });

@@ -105,7 +105,7 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
                 for (final p in _photos)
                   Stack(
                     children: [
-                      AnimalAvatar(emoji: '📷', seed: p, photo: p, size: 86, radius: 10, emojiSize: 24),
+                      AnimalAvatar(seed: p, photo: p, size: 86, radius: 10),
                       PositionedDirectional(
                         top: 0,
                         end: 0,
@@ -140,7 +140,6 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
                 children: [
                   for (final a in animals)
                     ChoiceChip(
-                      avatar: Text(a.category.emoji),
                       label: Text(a.displayName(lang)),
                       selected: _animalId == a.id,
                       onSelected: (sel) => setState(() => _animalId = sel ? a.id : null),

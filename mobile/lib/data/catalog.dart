@@ -2,6 +2,7 @@
 /// backend (admin-managed) and this file becomes the offline fallback.
 library;
 
+import 'pk_cities.dart';
 import 'reproduction.dart';
 
 enum AnimalGroup { birds, livestock }
@@ -27,6 +28,9 @@ class AnimalCategory {
 
   /// Gestation/incubation figures (server value, else built-in default).
   Repro? get repro => reproOverride ?? reproDefaults[id];
+
+  /// Optional photo bundled with the app (add assets/categories/<id>.jpg).
+  String get imageAsset => 'assets/categories/$id.jpg';
 
   String label(String lang) => lang == 'ur' ? ur : en;
 
@@ -109,48 +113,47 @@ class Catalog {
   static List<AnimalCategory> ofGroup(AnimalGroup g) =>
       categories.where((c) => c.group == g).toList();
 
-  static const cities = <String>[
-    'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan',
-    'Peshawar', 'Quetta', 'Hyderabad', 'Gujranwala', 'Sialkot', 'Bahawalpur',
-    'Sargodha', 'Sukkur', 'Larkana', 'Abbottabad', 'Mardan', 'Sahiwal', 'Okara',
-    'Jhang', 'Dera Ghazi Khan', 'Rahim Yar Khan', 'Gujrat', 'Sheikhupura',
-    'Kasur', 'Chiniot', 'Jacobabad', 'Nawabshah', 'Dera Ismail Khan', 'Kohat',
-    'Bannu', 'Swat', 'Murree', 'Muzaffarabad', 'Mirpur', 'Gilgit', 'Skardu',
-    'Turbat', 'Gwadar', 'Khuzdar',
+  /// Every city / town in the shared list (see pk_cities.dart), A–Z.
+  static final List<String> cities = [for (final c in pkCities) c.name]..sort();
+
+  static final Map<String, PkCity> _byName = {for (final c in pkCities) c.name.toLowerCase(): c};
+
+  /// The listed city for a name (case-insensitive), or null for a custom town.
+  static PkCity? city(String name) => _byName[name.trim().toLowerCase()];
+
+  /// Province / region label for a listed city, or null.
+  static String? provinceOf(String name, String lang) {
+    final c = city(name);
+    if (c == null) return null;
+    final p = pkProvinces[c.province];
+    return p == null ? null : (lang == 'ur' ? p.$2 : p.$1);
+  }
+
+  /// Largest cities, shown first in the picker.
+  static const majorCities = <String>[
+    'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar',
+    'Quetta', 'Hyderabad', 'Gujranwala', 'Sialkot', 'Bahawalpur', 'Sargodha', 'Sukkur',
   ];
 
-  /// Approximate city coordinates (lat, lon) for "use my location".
-  static const cityCoords = <String, (double, double)>{
-    'Karachi': (24.86, 67.01), 'Lahore': (31.55, 74.34), 'Islamabad': (33.68, 73.05),
-    'Rawalpindi': (33.6, 73.04), 'Faisalabad': (31.42, 73.08), 'Multan': (30.2, 71.47),
-    'Peshawar': (34.01, 71.58), 'Quetta': (30.18, 66.99), 'Hyderabad': (25.39, 68.37),
-    'Gujranwala': (32.16, 74.19), 'Sialkot': (32.49, 74.53), 'Bahawalpur': (29.4, 71.68),
-    'Sargodha': (32.08, 72.67), 'Sukkur': (27.7, 68.86), 'Larkana': (27.56, 68.21),
-    'Abbottabad': (34.15, 73.21), 'Mardan': (34.2, 72.04), 'Sahiwal': (30.66, 73.11),
-    'Okara': (30.81, 73.45), 'Jhang': (31.27, 72.32), 'Dera Ghazi Khan': (30.05, 70.64),
-    'Rahim Yar Khan': (28.42, 70.3), 'Gujrat': (32.57, 74.08), 'Sheikhupura': (31.71, 73.98),
-    'Kasur': (31.12, 74.45), 'Chiniot': (31.72, 72.98), 'Jacobabad': (28.28, 68.44),
-    'Nawabshah': (26.24, 68.41), 'Dera Ismail Khan': (31.83, 70.9), 'Kohat': (33.58, 71.44),
-    'Bannu': (32.99, 70.6), 'Swat': (34.77, 72.36), 'Murree': (33.91, 73.39),
-    'Muzaffarabad': (34.37, 73.47), 'Mirpur': (33.15, 73.75), 'Gilgit': (35.92, 74.31),
-    'Skardu': (35.3, 75.63), 'Turbat': (26.0, 63.05), 'Gwadar': (25.12, 62.32),
-    'Khuzdar': (27.81, 66.61),
-  };
+  /// A town typed by the user that is not in the list: letters (any script),
+  /// spaces, dots, hyphens, apostrophes and brackets; 2–50 characters.
+  static final _customCity = RegExp(r"^[\p{L}][\p{L}\p{M} .'()-]{1,49}$", unicode: true);
+  static bool isValidCustomCity(String name) => _customCity.hasMatch(name.trim());
 
-  /// Nearest supported city to a coordinate (simple equirectangular distance).
+  /// Nearest listed city to a coordinate (simple equirectangular distance).
   static String nearestCity(double lat, double lon) {
-    String best = cities.first;
+    var best = pkCities.first;
     var bestD = double.infinity;
-    cityCoords.forEach((name, c) {
-      final dLat = c.$1 - lat;
-      final dLon = (c.$2 - lon) * 0.85; // cos(~31°)
+    for (final c in pkCities) {
+      final dLat = c.lat - lat;
+      final dLon = (c.lon - lon) * 0.85; // cos(~31°)
       final d = dLat * dLat + dLon * dLon;
       if (d < bestD) {
         bestD = d;
-        best = name;
+        best = c;
       }
-    });
-    return best;
+    }
+    return best.name;
   }
 
   /// Seed blocklist for protected / illegally traded wildlife (English,

@@ -45,11 +45,11 @@ class ListingCard extends ConsumerWidget {
                   fit: StackFit.expand,
                   children: [
                     AnimalAvatar(
-                      emoji: listing.category.emoji,
+                      label: listing.category.label(context.lang),
+ asset: listing.category.imageAsset,
                       seed: listing.id,
                       photo: listing.photos.isEmpty ? null : listing.photos.first,
                       radius: 0,
-                      emojiSize: 52,
                       semanticLabel: listing.title,
                     ),
                     if (listing.type == ListingType.wanted)

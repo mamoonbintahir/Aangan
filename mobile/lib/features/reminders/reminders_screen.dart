@@ -41,7 +41,6 @@ class RemindersScreen extends ConsumerWidget {
           final list = animalId == null ? all : all.where((r) => r.animalId == animalId).toList();
           if (list.isEmpty) {
             return EmptyView(
-              emoji: '⏰',
               title: context.tr('no_reminders'),
               message: context.tr('no_reminders_sub'),
               actionLabel: context.tr('add_reminder'),
@@ -229,7 +228,7 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
                   children: [
                     for (final a in animals)
                       ChoiceChip(
-                        label: Text('${a.category.emoji} ${a.displayName(lang)}'),
+                        label: Text('${a.displayName(lang)}'),
                         selected: _animalId == a.id,
                         onSelected: (sel) => setState(() => _animalId = sel ? a.id : null),
                       ),

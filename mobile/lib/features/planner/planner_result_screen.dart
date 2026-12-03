@@ -28,7 +28,6 @@ class PlannerResultScreen extends ConsumerWidget {
         return Scaffold(
           appBar: AppBar(),
           body: EmptyView(
-            emoji: '🏡',
             title: context.tr('no_plan'),
             actionLabel: context.tr('space_planner'),
             onAction: () => context.pushReplacement(Routes.planner()),
@@ -42,7 +41,7 @@ class PlannerResultScreen extends ConsumerWidget {
       loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
       error: (_, __) => Scaffold(appBar: AppBar(), body: ErrorView(onRetry: () => ref.invalidate(designProvider(designId!)))),
       data: (d) => d == null
-          ? Scaffold(appBar: AppBar(), body: EmptyView(emoji: '🫥', title: context.tr('not_found')))
+          ? Scaffold(appBar: AppBar(), body: EmptyView(title: context.tr('not_found')))
           : _Result(design: d, saved: true),
     );
   }
@@ -120,7 +119,7 @@ class _ResultState extends ConsumerState<_Result> {
           _LayoutDiagram(input: d.input, zones: p.zones),
           const SizedBox(height: 8),
           Text(
-            '${d.input.category.emoji} ${d.input.category.label(lang)} · '
+            '${d.input.category.label(lang)} · '
             '${context.tr(d.input.indoor ? 'indoor' : 'outdoor')} · ${d.input.city} · '
             '${d.input.areaSqFt.toStringAsFixed(0)} sq ft',
             style: Theme.of(context).textTheme.bodySmall,

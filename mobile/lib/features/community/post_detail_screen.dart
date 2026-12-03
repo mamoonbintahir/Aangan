@@ -77,7 +77,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
             ? const LoadingView()
             : async.hasError
                 ? ErrorView(onRetry: () => ref.invalidate(_postProvider(widget.postId)))
-                : EmptyView(emoji: '🫥', title: context.tr('not_found')),
+                : EmptyView(title: context.tr('not_found')),
       );
     }
     final comments = ref.watch(_commentsProvider(post.id));

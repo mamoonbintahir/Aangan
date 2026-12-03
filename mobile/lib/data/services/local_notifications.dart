@@ -116,7 +116,7 @@ class DeviceLocalNotifications implements LocalNotifications {
         var next = r.nextOccurrence(now);
         final count = r.repeat == ReminderRepeat.none ? 1 : (r.repeat == ReminderRepeat.daily ? 14 : 6);
         for (var i = 0; i < count && id <= _maxScheduled; i++) {
-          if (next.isAfter(now)) await _at(id++, r.title, '🐾 Aangan', next, _reminderChannel);
+          if (next.isAfter(now)) await _at(id++, r.title, 'Aangan', next, _reminderChannel);
           next = r.nextOccurrence(next.add(const Duration(minutes: 1)));
           if (r.repeat == ReminderRepeat.none) break;
         }

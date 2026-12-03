@@ -1,3 +1,4 @@
+import '../onboarding/brand_mark.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -337,11 +338,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           child: Row(
                             children: [
                               AnimalAvatar(
-                                emoji: _animal!.category.emoji,
+                                label: _animal!.category.label(context.lang),
+ asset: _animal!.category.imageAsset,
                                 seed: _animal!.id,
                                 photo: _animal!.photo,
                                 size: 32,
-                                emojiSize: 16,
                                 radius: 16,
                               ),
                               const SizedBox(width: 8),
@@ -425,7 +426,7 @@ class _Suggestions extends StatelessWidget {
       padding: const EdgeInsets.only(top: 24),
       child: Column(
         children: [
-          const ExcludeSemantics(child: Text('🌿', style: TextStyle(fontSize: 48))),
+          const BrandMark(size: 56),
           const SizedBox(height: 8),
           Text(context.tr('ai_welcome'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 16),
@@ -485,7 +486,7 @@ class _Bubble extends StatelessWidget {
             if (message.imagePath != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: AnimalAvatar(emoji: '📷', seed: message.id, photo: message.imagePath, size: 180, radius: 10),
+                child: AnimalAvatar(seed: message.id, photo: message.imagePath, size: 180, radius: 10),
               ),
             if (message.urgent)
               Padding(
@@ -606,7 +607,7 @@ class _InputBar extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
                     children: [
-                      AnimalAvatar(emoji: '📷', seed: pendingImage!, photo: pendingImage, size: 56, radius: 8),
+                      AnimalAvatar(seed: pendingImage!, photo: pendingImage, size: 56, radius: 8),
                       const SizedBox(width: 8),
                       Expanded(child: Text(context.tr('image_attached'))),
                       IconButton(tooltip: context.tr('remove'), icon: const Icon(Icons.close), onPressed: onRemoveImage),

@@ -28,14 +28,12 @@ class LoadingView extends StatelessWidget {
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
-    required this.emoji,
     required this.title,
     this.message,
     this.actionLabel,
     this.onAction,
   });
 
-  final String emoji;
   final String title;
   final String? message;
   final String? actionLabel;
@@ -49,8 +47,6 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(child: Text(emoji, style: const TextStyle(fontSize: 56))),
-            const SizedBox(height: AppSpace.md),
             Text(title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium),
@@ -81,7 +77,6 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyView(
-      emoji: '⚠️',
       title: context.tr('error_title'),
       message: message ?? context.tr('error_message'),
       actionLabel: context.tr('retry'),

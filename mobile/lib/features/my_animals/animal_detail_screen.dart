@@ -31,7 +31,7 @@ class AnimalDetailScreen extends ConsumerWidget {
         body: ErrorView(onRetry: () => ref.invalidate(animalProvider(animalId))),
       ),
       data: (a) => a == null
-          ? Scaffold(appBar: AppBar(), body: EmptyView(emoji: '🫥', title: context.tr('not_found')))
+          ? Scaffold(appBar: AppBar(), body: EmptyView(title: context.tr('not_found')))
           : _AnimalDetail(animal: a),
     );
   }
@@ -94,11 +94,11 @@ class _AnimalDetail extends ConsumerWidget {
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: AnimalAvatar(
-                emoji: a.category.emoji,
+                label: a.category.label(context.lang),
+ asset: a.category.imageAsset,
                 seed: a.id,
                 photo: a.photo,
                 radius: 0,
-                emojiSize: 110,
                 semanticLabel: a.displayName(lang),
               ),
             ),
@@ -143,7 +143,7 @@ class _AnimalDetail extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
-                      _Row(context.tr('category'), '${a.category.emoji} ${a.category.label(lang)}'),
+                      _Row(context.tr('category'), '${a.category.label(lang)}'),
                       if (a.breed != null) _Row(context.tr('breed'), a.breed!),
                       _Row(context.tr('quantity'), '${a.quantity}'),
                       _Row(context.tr('sex'), context.tr('sex_${a.sex.name}')),

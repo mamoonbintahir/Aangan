@@ -36,7 +36,7 @@ class ListingDetailScreen extends ConsumerWidget {
       data: (listing) => listing == null
           ? Scaffold(
               appBar: AppBar(),
-              body: EmptyView(emoji: '🫥', title: context.tr('listing_not_found')),
+              body: EmptyView(title: context.tr('listing_not_found')),
             )
           : _ListingDetail(listing: listing),
     );
@@ -137,14 +137,16 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
           AspectRatio(
             aspectRatio: 4 / 3,
             child: photos.isEmpty
-                ? AnimalAvatar(emoji: l.category.emoji, seed: l.id, radius: 0, emojiSize: 96, semanticLabel: l.title)
+                ? AnimalAvatar(label: l.category.label(context.lang),
+ asset: l.category.imageAsset, seed: l.id, radius: 0, semanticLabel: l.title)
                 : Stack(
                     children: [
                       PageView.builder(
                         itemCount: photos.length,
                         onPageChanged: (i) => setState(() => _photoIndex = i),
                         itemBuilder: (_, i) => AnimalAvatar(
-                          emoji: l.category.emoji,
+                          label: l.category.label(context.lang),
+ asset: l.category.imageAsset,
                           seed: l.id,
                           photo: photos[i],
                           radius: 0,
@@ -187,7 +189,7 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    Chip(label: Text('${l.category.emoji} ${l.category.label(lang)}')),
+                    Chip(label: Text('${l.category.label(lang)}')),
                     if (l.breed != null) Chip(label: Text(l.breed!)),
                     if (l.type == ListingType.wanted) Chip(label: Text(context.tr('wanted'))),
                   ],

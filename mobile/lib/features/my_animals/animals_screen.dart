@@ -38,7 +38,6 @@ class AnimalsScreen extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return EmptyView(
-              emoji: '🐾',
               title: context.tr('no_animals'),
               message: context.tr('no_animals_sub'),
               actionLabel: context.tr('add_animal'),
@@ -105,11 +104,11 @@ class _AnimalCard extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: AnimalAvatar(
-                  emoji: a.category.emoji,
+                  label: a.category.label(context.lang),
+ asset: a.category.imageAsset,
                   seed: a.id,
                   photo: a.photo,
                   radius: 0,
-                  emojiSize: 56,
                   semanticLabel: a.displayName(lang),
                 ),
               ),

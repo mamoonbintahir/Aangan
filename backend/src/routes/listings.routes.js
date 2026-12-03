@@ -8,7 +8,7 @@ const { sendPush } = require('../integrations/firebase');
 const { requireUser } = require('../middleware/auth');
 const { validate, patchOf, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors, paging, pageMeta } = require('../utils/http');
-const { cityByName } = require('../data/catalog');
+const { isValidCity, canonicalCity } = require('../data/catalog');
 const { getCategory } = require('../services/catalog.service');
 const { isRestricted } = require('../utils/restricted');
 
@@ -44,7 +44,7 @@ async function savedIdSet(userId) {
   return new Set(rows.map((r) => String(r.listing)));
 }
 
-const city = z.string().trim().refine((c) => cityByName.has(c.toLowerCase()), 'Unsupported city');
+const city = z.string().trim().refine(isValidCity, 'Unsupported city').transform(canonicalCity);
 const numStr = (max) => z.coerce.number().int().min(0).max(max);
 
 const searchSchema = z.object({

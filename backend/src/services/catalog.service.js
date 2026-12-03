@@ -31,6 +31,9 @@ async function getCatalog() {
       return { key: c.key, group: c.group, en: c.en, ur: c.ur, emoji: c.emoji, breeds: c.breeds, repro };
     }),
     cities: seed.cities.map((c) => c.name),
+    // Full list with province and coordinates (for grouping and nearest-city).
+    cityList: seed.cities.map((c) => ({ name: c.name, province: c.province, lat: c.lat, lon: c.lon })),
+    provinces: seed.provinces,
   };
   cache = { at: Date.now(), data };
   return data;

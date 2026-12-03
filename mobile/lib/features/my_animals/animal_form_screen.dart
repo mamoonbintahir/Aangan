@@ -234,12 +234,12 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                   child: Stack(
                     children: [
                       AnimalAvatar(
-                        emoji: _categoryId == null ? '📷' : Catalog.byId(_categoryId!).emoji,
+                        label: _categoryId == null ? null : Catalog.byId(_categoryId!).label(context.lang),
+                        asset: _categoryId == null ? null : Catalog.byId(_categoryId!).imageAsset,
                         seed: _categoryId ?? 'new',
                         photo: _photo,
                         size: 120,
                         radius: 60,
-                        emojiSize: 48,
                       ),
                       const PositionedDirectional(
                         bottom: 0,
@@ -259,8 +259,8 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
               const SizedBox(height: 8),
               SegmentedButton<AnimalGroup>(
                 segments: [
-                  ButtonSegment(value: AnimalGroup.birds, label: Text('🦜 ${context.tr('birds')}')),
-                  ButtonSegment(value: AnimalGroup.livestock, label: Text('🐐 ${context.tr('livestock')}')),
+                  ButtonSegment(value: AnimalGroup.birds, label: Text(context.tr('birds'))),
+                  ButtonSegment(value: AnimalGroup.livestock, label: Text(context.tr('livestock'))),
                 ],
                 selected: {_group},
                 onSelectionChanged: (s) => setState(() {
@@ -276,7 +276,7 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                 children: [
                   for (final c in cats)
                     ChoiceChip(
-                      label: Text('${c.emoji} ${c.label(lang)}'),
+                      label: Text('${c.label(lang)}'),
                       selected: _categoryId == c.id,
                       onSelected: (_) => setState(() {
                         _categoryId = c.id;

@@ -4,37 +4,58 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Shows a local/remote photo, or an emoji on a soft tint when there is none.
+/// Shows a local/remote photo. With no photo it shows the optional bundled
+/// [asset] image (e.g. assets/categories/goats.jpg) or, failing that, a short
+/// text [label] on a soft tint — no emoji or clip-art.
 /// Remote URLs are supported now so Phase 4 (Cloudinary) needs no UI change.
 class AnimalAvatar extends StatelessWidget {
   const AnimalAvatar({
     super.key,
-    required this.emoji,
+    this.label,
+    this.asset,
     required this.seed,
     this.photo,
     this.size,
     this.radius = AppRadius.md,
-    this.emojiSize = 40,
+    this.labelSize,
     this.semanticLabel,
   });
 
-  final String emoji;
+  final String? label;
+  final String? asset;
   final String seed;
   final String? photo;
   final double? size;
   final double radius;
-  final double emojiSize;
+  final double? labelSize;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    Widget placeholder() => Container(
+    Widget textTile() => Container(
           color: AppColors.tintFor(seed),
           alignment: Alignment.center,
-          child: ExcludeSemantics(
-            child: Text(emoji, style: TextStyle(fontSize: emojiSize)),
-          ),
+          padding: const EdgeInsets.all(6),
+          child: label == null || label!.isEmpty
+              ? null
+              : ExcludeSemantics(
+                  child: Text(
+                    label!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: labelSize ?? (size == null ? 22 : (size! * 0.2).clamp(10, 22).toDouble()),
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.forestDark,
+                      height: 1.15,
+                    ),
+                  ),
+                ),
         );
+    Widget placeholder() => asset == null
+        ? textTile()
+        : Image.asset(asset!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => textTile());
 
     Widget content;
     final p = photo;

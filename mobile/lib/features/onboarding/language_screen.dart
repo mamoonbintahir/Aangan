@@ -30,7 +30,6 @@ class LanguageScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: AppSpace.xl),
               SelectTile(
-                emoji: '🇵🇰',
                 title: 'اردو',
                 subtitle: 'Urdu',
                 selected: lang == 'ur',
@@ -38,7 +37,6 @@ class LanguageScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpace.md),
               SelectTile(
-                emoji: '🔤',
                 title: 'English',
                 subtitle: 'انگریزی',
                 selected: lang == 'en',

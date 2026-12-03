@@ -15,25 +15,23 @@ const categories = [
   { key: 'buffaloes', group: 'livestock', en: 'Buffaloes', ur: 'بھینسیں', emoji: '🐃', breeds: ['Nili-Ravi', 'Kundi', 'Azi Kheli'] },
 ];
 
-// Approximate city-centre coordinates, used for weather lookups.
-const cities = [
-  ['Karachi', 24.86, 67.01], ['Lahore', 31.55, 74.34], ['Islamabad', 33.68, 73.05],
-  ['Rawalpindi', 33.6, 73.04], ['Faisalabad', 31.42, 73.08], ['Multan', 30.2, 71.47],
-  ['Peshawar', 34.01, 71.58], ['Quetta', 30.18, 66.99], ['Hyderabad', 25.39, 68.37],
-  ['Gujranwala', 32.16, 74.19], ['Sialkot', 32.49, 74.53], ['Bahawalpur', 29.4, 71.68],
-  ['Sargodha', 32.08, 72.67], ['Sukkur', 27.7, 68.86], ['Larkana', 27.56, 68.21],
-  ['Abbottabad', 34.15, 73.21], ['Mardan', 34.2, 72.04], ['Sahiwal', 30.66, 73.11],
-  ['Okara', 30.81, 73.45], ['Jhang', 31.27, 72.32], ['Dera Ghazi Khan', 30.05, 70.64],
-  ['Rahim Yar Khan', 28.42, 70.3], ['Gujrat', 32.57, 74.08], ['Sheikhupura', 31.71, 73.98],
-  ['Kasur', 31.12, 74.45], ['Chiniot', 31.72, 72.98], ['Jacobabad', 28.28, 68.44],
-  ['Nawabshah', 26.24, 68.41], ['Dera Ismail Khan', 31.83, 70.9], ['Kohat', 33.58, 71.44],
-  ['Bannu', 32.99, 70.6], ['Swat', 34.77, 72.36], ['Murree', 33.91, 73.39],
-  ['Muzaffarabad', 34.37, 73.47], ['Mirpur', 33.15, 73.75], ['Gilgit', 35.92, 74.31],
-  ['Skardu', 35.3, 75.63], ['Turbat', 26.0, 63.05], ['Gwadar', 25.12, 62.32],
-  ['Khuzdar', 27.81, 66.61],
-].map(([name, lat, lon]) => ({ name, lat, lon }));
+// All Pakistani cities/towns with approximate coordinates (see pk_cities.js).
+const { pkCities: cities, provinces } = require('./pk_cities');
 
 const cityByName = new Map(cities.map((c) => [c.name.toLowerCase(), c]));
+
+// Users may also type a town that is not in the list (letters, spaces, dots,
+// hyphens, apostrophes, brackets; Urdu script allowed).
+const CUSTOM_CITY = /^[\p{L}][\p{L}\p{M} .'()-]{1,49}$/u;
+const isValidCity = (name) => {
+  const n = String(name || '').trim();
+  return cityByName.has(n.toLowerCase()) || CUSTOM_CITY.test(n);
+};
+/** Canonical spelling for listed cities ("lahore" -> "Lahore"); custom names trimmed. */
+const canonicalCity = (name) => {
+  const n = String(name || '').trim().replace(/\s+/g, ' ');
+  return cityByName.get(n.toLowerCase())?.name || n;
+};
 
 // Protected / illegally traded wildlife. Needs legal review before launch.
 const restrictedKeywords = [
@@ -44,4 +42,4 @@ const restrictedKeywords = [
   'باز', 'شکرا', 'تلور', 'الو', 'ہرن', 'کچھوا', 'بندر', 'پہاڑی طوطا',
 ];
 
-module.exports = { categories, cities, cityByName, restrictedKeywords };
+module.exports = { categories, cities, provinces, cityByName, isValidCity, canonicalCity, restrictedKeywords };

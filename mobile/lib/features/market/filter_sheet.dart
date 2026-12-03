@@ -122,7 +122,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                     children: [
                       for (final c in categories)
                         FilterChip(
-                          label: Text('${c.emoji} ${c.label(lang)}'),
+                          label: Text('${c.label(lang)}'),
                           selected: _categoryId == c.id,
                           onSelected: (sel) => setState(() => _categoryId = sel ? c.id : null),
                         ),

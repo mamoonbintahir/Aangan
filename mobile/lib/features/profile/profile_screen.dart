@@ -80,7 +80,7 @@ class ProfileScreen extends ConsumerWidget {
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         if (user?.city != null)
-                          Text('📍 ${user!.city}', style: Theme.of(context).textTheme.bodySmall),
+                          Text(user!.city, style: Theme.of(context).textTheme.bodySmall),
                       ],
                     ),
                   ),

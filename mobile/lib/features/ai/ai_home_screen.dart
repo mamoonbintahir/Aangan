@@ -49,7 +49,7 @@ class AiHomeScreen extends ConsumerWidget {
         error: (_, __) => ErrorView(onRetry: () => ref.invalidate(conversationsProvider)),
         data: (list) {
           if (list.isEmpty) {
-            return EmptyView(emoji: '💬', title: context.tr('no_chats'), message: context.tr('no_chats_sub'));
+            return EmptyView(title: context.tr('no_chats'), message: context.tr('no_chats_sub'));
           }
           return ListView.separated(
             padding: const EdgeInsets.symmetric(vertical: 8),

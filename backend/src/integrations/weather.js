@@ -171,10 +171,46 @@ async function fetchOpenMeteo(city) {
   return info;
 }
 
-/** Cached weather for a supported city. Serves stale cache if the provider is down. */
+const geoMemo = new Map();
+
+/**
+ * Coordinates for a city: from the built-in list, else Open-Meteo geocoding
+ * (free, no key) limited to Pakistan, cached in memory and in MongoDB.
+ */
+async function resolveCity(cityName) {
+  const name = String(cityName || '').trim();
+  const listed = cityByName.get(name.toLowerCase());
+  if (listed) return listed;
+  if (name.length < 2) throw errors.badRequest('unknown_city', 'City is not supported');
+  const key = `geo:${name.toLowerCase()}`;
+  if (geoMemo.has(key)) return geoMemo.get(key);
+  const cached = await WeatherCache.findOne({ city: key }).lean();
+  if (cached?.data?.lat != null) {
+    geoMemo.set(key, cached.data);
+    return cached.data;
+  }
+  let hit = null;
+  try {
+    const url = `${env.geocodingUrl}?name=${encodeURIComponent(name)}&count=5&language=en&format=json&countryCode=PK`;
+    const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
+    if (res.ok) {
+      const j = await res.json();
+      hit = (j.results || []).find((r) => r.country_code === 'PK') || null;
+    }
+  } catch (err) {
+    logger.warn({ err: err.message, city: name }, 'Geocoding failed');
+    throw errors.unavailable('weather_unavailable', 'Weather is not available right now');
+  }
+  if (!hit) throw errors.badRequest('unknown_city', 'We could not find this city');
+  const city = { name, lat: Number(hit.latitude), lon: Number(hit.longitude) };
+  geoMemo.set(key, city);
+  await WeatherCache.updateOne({ city: key }, { data: city, fetchedAt: new Date() }, { upsert: true });
+  return city;
+}
+
+/** Cached weather for a city. Serves stale cache if the provider is down. */
 async function getWeather(cityName) {
-  const city = cityByName.get(String(cityName || '').toLowerCase());
-  if (!city) throw errors.badRequest('unknown_city', 'City is not supported');
+  const city = await resolveCity(cityName);
   const cached = await WeatherCache.findOne({ city: city.name }).lean();
   const fresh = cached && Date.now() - new Date(cached.fetchedAt).getTime() < env.weatherCacheMinutes * 60000;
   if (fresh) return enrich(cached.data);
@@ -191,4 +227,4 @@ async function getWeather(cityName) {
   throw errors.unavailable('weather_unavailable', 'Weather is not available right now');
 }
 
-module.exports = { getWeather, mapCode, mapMetSymbol, tipFor, thi, heatStress, birdStatus, seasonFor, enrich };
+module.exports = { getWeather, resolveCity, mapCode, mapMetSymbol, tipFor, thi, heatStress, birdStatus, seasonFor, enrich };

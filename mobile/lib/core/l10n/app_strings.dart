@@ -434,6 +434,9 @@ class AppStrings {
     'err_bad_dates': 'The result date must be after the start date.',
     'err_bad_counts': 'Please check the numbers.',
     'err_empty_post': 'Write something or add a photo.',
+    'major_cities': 'Major cities',
+    'use_custom_city': 'Use “{city}” as my city',
+    'custom_city_help': 'Not in the list? Your town will still work, including its weather.',
   };
 
   static const Map<String, String> ur = {
@@ -844,6 +847,9 @@ class AppStrings {
     'err_bad_dates': 'نتیجے کی تاریخ شروع کی تاریخ کے بعد ہونی چاہیے۔',
     'err_bad_counts': 'براہِ کرم تعداد چیک کریں۔',
     'err_empty_post': 'کچھ لکھیں یا تصویر شامل کریں۔',
+    'major_cities': 'بڑے شہر',
+    'use_custom_city': '“{city}” کو اپنا شہر رکھیں',
+    'custom_city_help': 'فہرست میں نہیں؟ آپ کا قصبہ پھر بھی چلے گا، موسم سمیت۔',
   };
 }
 

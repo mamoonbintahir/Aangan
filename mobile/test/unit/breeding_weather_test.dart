@@ -4,6 +4,7 @@ import 'package:aangan/data/mock/mock_social.dart';
 import 'package:aangan/data/models/animal.dart';
 import 'package:aangan/data/models/breeding.dart';
 import 'package:aangan/data/models/weather.dart';
+import 'package:aangan/data/pk_cities.dart';
 import 'package:aangan/data/reproduction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,6 +83,31 @@ void main() {
       if (DateTime.now().month >= 4 && DateTime.now().month <= 9) {
         expect(hot.days.first.maxC, greaterThan(north.days.first.maxC));
       }
+    });
+  });
+
+  group('Pakistan cities', () {
+    test('hundreds of towns across all provinces, searchable and locatable', () {
+      expect(Catalog.cities.length, greaterThan(350));
+      for (final code in pkProvinces.keys) {
+        expect(pkCities.any((c) => c.province == code), isTrue, reason: code);
+      }
+      expect(Catalog.provinceOf('Mithi', 'en'), 'Sindh');
+      expect(Catalog.provinceOf('Khaplu', 'en'), 'Gilgit-Baltistan');
+      expect(Catalog.city('dera ghazi khan')?.name, 'Dera Ghazi Khan');
+      expect(Catalog.nearestCity(24.75, 69.81), 'Mithi');
+      expect(Catalog.isValidCustomCity('Pir Jo Goth'), isTrue);
+      expect(Catalog.isValidCustomCity('<b>'), isFalse);
+    });
+
+    test('climate zones for demo weather', () {
+      expect(MockWeatherRepository.zoneOf('Sibi'), 'hot');
+      expect(MockWeatherRepository.zoneOf('Ziarat'), 'highland');
+      expect(MockWeatherRepository.zoneOf('Hunza'), 'north');
+      expect(MockWeatherRepository.zoneOf('Thatta'), 'coast');
+      expect(MockWeatherRepository.zoneOf('Jhelum'), 'potohar');
+      expect(MockWeatherRepository.zoneOf('Okara'), 'punjab');
+      expect(MockWeatherRepository.zoneOf('Some Village'), 'punjab');
     });
   });
 }

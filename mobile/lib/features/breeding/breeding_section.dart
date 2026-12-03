@@ -187,15 +187,7 @@ class BreedingTile extends StatelessWidget {
           if (r.photos.isNotEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
-              child: AnimalAvatar(emoji: clutch ? '🥚' : '🍼', seed: r.id, photo: r.photos.first, size: 56, radius: 10, emojiSize: 24),
-            )
-          else
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: CircleAvatar(
-                backgroundColor: AppColors.sage,
-                child: Text(clutch ? '🥚' : (r.status == BreedingStatus.expecting ? '🤰' : '🍼')),
-              ),
+              child: AnimalAvatar(seed: r.id, photo: r.photos.first, size: 56, radius: 10),
             ),
           Expanded(
             child: Column(

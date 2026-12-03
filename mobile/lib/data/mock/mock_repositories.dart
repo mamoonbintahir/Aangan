@@ -349,11 +349,33 @@ class MockWeatherRepository implements WeatherRepository {
     'Gilgit': 'north', 'Skardu': 'north', 'Swat': 'north', 'Murree': 'north', 'Abbottabad': 'north', 'Muzaffarabad': 'north',
   };
 
+  /// Climate zone for any city: explicit overrides, else from province and
+  /// coordinates (so all ~390 listed towns get sensible demo weather).
+  static String zoneOf(String city) {
+    final fixed = _cityZone[city];
+    if (fixed != null) return fixed;
+    final c = Catalog.city(city);
+    if (c == null) return 'punjab';
+    final (p, lat, lon) = (c.province, c.lat, c.lon);
+    if (p == 'GB' || lat >= 35) return 'north';
+    if (p == 'AJK' || (p == 'KP' && lat >= 34.4) || (lat >= 33.85 && lon >= 73.0)) return 'north';
+    if (p == 'BA') {
+      if (lat < 25.7) return 'coast';
+      if (lon >= 67.5 && lat < 29.8) return 'hot'; // Kachhi plain (Sibi, Dera Murad Jamali)
+      return lat >= 28.5 ? 'highland' : 'hot';
+    }
+    if (lat < 25.6 && lon < 69.0) return 'coast';
+    if (p == 'SD') return 'hot';
+    if (p == 'KP' || p == 'IS' || lat >= 32.8) return 'potohar';
+    if (lat < 29.8 || lon < 71.0) return 'hot';
+    return 'punjab';
+  }
+
   @override
   Future<WeatherInfo> forCity(String city) async {
     await mockLatency(400);
     final now = DateTime.now();
-    final table = _zones[_cityZone[city] ?? 'punjab']!;
+    final table = _zones[zoneOf(city)]!;
     final seed = city.codeUnits.fold<int>(0, (a, b) => a + b) + now.day;
     final days = List.generate(7, (i) {
       final d = DateTime(now.year, now.month, now.day + i);

@@ -147,8 +147,8 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 _GroupChip(label: context.tr('all'), selected: query.group == null && query.categoryId == null, onTap: () => _setGroup(null)),
-                _GroupChip(label: '🦜 ${context.tr('birds')}', selected: query.group == AnimalGroup.birds, onTap: () => _setGroup(AnimalGroup.birds)),
-                _GroupChip(label: '🐐 ${context.tr('livestock')}', selected: query.group == AnimalGroup.livestock, onTap: () => _setGroup(AnimalGroup.livestock)),
+                _GroupChip(label: context.tr('birds'), selected: query.group == AnimalGroup.birds, onTap: () => _setGroup(AnimalGroup.birds)),
+                _GroupChip(label: context.tr('livestock'), selected: query.group == AnimalGroup.livestock, onTap: () => _setGroup(AnimalGroup.livestock)),
                 const SizedBox(width: 4),
                 _SortButton(sort: query.sort),
               ],
@@ -167,7 +167,6 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
     }
     if (feed.items.isEmpty) {
       return EmptyView(
-        emoji: '🔍',
         title: context.tr('no_listings'),
         message: context.tr('no_listings_sub'),
         actionLabel: query.activeFilterCount > 0 ? context.tr('clear_filters') : null,

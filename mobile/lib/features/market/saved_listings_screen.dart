@@ -22,7 +22,6 @@ class SavedListingsScreen extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return EmptyView(
-              emoji: '❤️',
               title: context.tr('no_saved'),
               message: context.tr('no_saved_sub'),
               actionLabel: context.tr('explore_market'),

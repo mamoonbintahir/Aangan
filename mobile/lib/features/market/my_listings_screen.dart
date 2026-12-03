@@ -92,7 +92,6 @@ class _StatusList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty) {
       return EmptyView(
-        emoji: status == ListingStatus.draft ? '📝' : '📦',
         title: context.tr('no_${status.name}_listings'),
         actionLabel: status == ListingStatus.active ? context.tr('post_listing') : null,
         onAction: () => context.push(Routes.postListing),
@@ -112,11 +111,11 @@ class _StatusList extends ConsumerWidget {
           child: Row(
             children: [
               AnimalAvatar(
-                emoji: l.category.emoji,
+                label: l.category.label(context.lang),
+ asset: l.category.imageAsset,
                 seed: l.id,
                 photo: l.photos.isEmpty ? null : l.photos.first,
                 size: 72,
-                emojiSize: 32,
                 radius: AppRadius.sm,
               ),
               const SizedBox(width: 12),

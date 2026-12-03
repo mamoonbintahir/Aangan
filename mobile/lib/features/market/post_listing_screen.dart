@@ -361,7 +361,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
           children: [
             title('step_group'),
             SelectTile(
-              emoji: '🦜',
               title: context.tr('birds'),
               selected: _group == AnimalGroup.birds,
               onTap: () => setState(() {
@@ -372,7 +371,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
             ),
             const SizedBox(height: 12),
             SelectTile(
-              emoji: '🐐',
               title: context.tr('livestock'),
               selected: _group == AnimalGroup.livestock,
               onTap: () => setState(() {
@@ -401,7 +399,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
             title('step_type'),
             for (final c in cats) ...[
               SelectTile(
-                emoji: c.emoji,
                 title: c.label(lang),
                 compact: true,
                 selected: _categoryId == c.id,
@@ -432,7 +429,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
                   Stack(
                     fit: StackFit.expand,
                     children: [
-                      AnimalAvatar(emoji: '📷', seed: _photos[i], photo: _photos[i], radius: AppRadius.sm),
+                      AnimalAvatar(seed: _photos[i], photo: _photos[i], radius: AppRadius.sm),
                       PositionedDirectional(
                         top: 2,
                         end: 2,
@@ -619,11 +616,11 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
                   AspectRatio(
                     aspectRatio: 4 / 3,
                     child: AnimalAvatar(
-                      emoji: preview.category.emoji,
+                      label: preview.category.label(context.lang),
+ asset: preview.category.imageAsset,
                       seed: preview.id,
                       photo: preview.photos.isEmpty ? null : preview.photos.first,
                       radius: 0,
-                      emojiSize: 80,
                     ),
                   ),
                   Padding(
@@ -636,7 +633,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
                         Text(preview.title, style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 6),
                         Text([
-                          '${preview.category.emoji} ${preview.category.label(lang)}',
+                          '${preview.category.label(lang)}',
                           if (preview.breed != null) preview.breed!,
                           if (preview.age != null) preview.age!,
                           '× ${preview.quantity}',

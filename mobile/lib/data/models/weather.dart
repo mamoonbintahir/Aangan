@@ -3,16 +3,6 @@ import 'json_utils.dart';
 enum WeatherCondition { sunny, partlyCloudy, cloudy, rain, storm, fog, cold }
 
 extension WeatherConditionX on WeatherCondition {
-  String get emoji => switch (this) {
-        WeatherCondition.sunny => '☀️',
-        WeatherCondition.partlyCloudy => '⛅',
-        WeatherCondition.cloudy => '☁️',
-        WeatherCondition.rain => '🌧️',
-        WeatherCondition.storm => '⛈️',
-        WeatherCondition.fog => '🌫️',
-        WeatherCondition.cold => '❄️',
-      };
-
   String get l10nKey => 'wc_$name';
 
   bool get isWet => this == WeatherCondition.rain || this == WeatherCondition.storm;

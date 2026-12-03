@@ -179,7 +179,6 @@ class _PhotosState extends State<_Photos> {
             itemCount: widget.photos.length,
             onPageChanged: (i) => setState(() => _page = i),
             itemBuilder: (_, i) => AnimalAvatar(
-              emoji: '📷',
               seed: '${widget.seed}$i',
               photo: widget.photos[i],
               radius: 0,
@@ -231,7 +230,7 @@ class SharedAnimalCard extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Row(
         children: [
-          AnimalAvatar(emoji: cat.emoji, seed: a.categoryId, photo: a.photo, size: 52, radius: 10, emojiSize: 26),
+          AnimalAvatar(label: cat.label(lang), asset: cat.imageAsset, seed: a.categoryId, photo: a.photo, size: 52, radius: 10),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

@@ -6,7 +6,7 @@ const { SavedDesign } = require('../models');
 const { requireUser } = require('../middleware/auth');
 const { validate, validId, limits } = require('../middleware/common');
 const { ok, created, ah, errors } = require('../utils/http');
-const { cityByName } = require('../data/catalog');
+const { isValidCity, canonicalCity } = require('../data/catalog');
 const { getCatalog, getCategory } = require('../services/catalog.service');
 const { getWeather } = require('../integrations/weather');
 const { storeImage } = require('../integrations/storage');
@@ -53,7 +53,7 @@ const plannerInput = z.object({
   widthFt: z.coerce.number().positive().max(1000),
   heightFt: z.coerce.number().positive().max(200).nullish(),
   indoor: z.boolean(),
-  city: z.string().trim().refine((c) => cityByName.has(c.toLowerCase()), 'Unsupported city'),
+  city: z.string().trim().refine(isValidCity, 'Unsupported city').transform(canonicalCity),
   notes: z.string().trim().max(300).nullish(),
   lang: z.enum(['en', 'ur']).optional(),
 });

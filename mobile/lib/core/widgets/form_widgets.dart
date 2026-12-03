@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/catalog.dart';
+import '../../data/pk_cities.dart';
 import '../l10n/app_strings.dart';
 import '../theme/app_colors.dart';
 
@@ -82,7 +83,7 @@ class AppTextField extends StatelessWidget {
   }
 }
 
-/// Large selectable tile with an emoji or icon. Used for categories,
+/// Large selectable text tile. Used for categories,
 /// interests, language and other single-choice pickers.
 class SelectTile extends StatelessWidget {
   const SelectTile({
@@ -90,7 +91,6 @@ class SelectTile extends StatelessWidget {
     required this.title,
     required this.selected,
     required this.onTap,
-    this.emoji,
     this.icon,
     this.subtitle,
     this.compact = false,
@@ -98,7 +98,6 @@ class SelectTile extends StatelessWidget {
 
   final String title;
   final String? subtitle;
-  final String? emoji;
   final IconData? icon;
   final bool selected;
   final VoidCallback onTap;
@@ -126,12 +125,8 @@ class SelectTile extends StatelessWidget {
             padding: EdgeInsets.all(compact ? AppSpace.md : AppSpace.lg),
             child: Row(
               children: [
-                if (emoji != null)
-                  ExcludeSemantics(
-                    child: Text(emoji!, style: TextStyle(fontSize: compact ? 26 : 32)),
-                  ),
                 if (icon != null) Icon(icon, size: 28, color: AppColors.forest),
-                if (emoji != null || icon != null) const SizedBox(width: AppSpace.md),
+                if (icon != null) const SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,11 +222,64 @@ class _CitySheetState extends State<_CitySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final cities = Catalog.cities
-        .where((c) => c.toLowerCase().contains(_query.toLowerCase()))
-        .toList();
+    final lang = context.lang;
+    final q = _query.trim().toLowerCase();
+    final rows = <Widget>[];
+
+    Widget tile(PkCity c, {bool showProvince = false}) {
+      final isSel = c.name == widget.selected;
+      final p = pkProvinces[c.province];
+      return ListTile(
+        title: Text(c.name),
+        subtitle: showProvince && p != null ? Text(lang == 'ur' ? p.$2 : p.$1) : null,
+        trailing: isSel ? const Icon(Icons.check, color: AppColors.forest) : null,
+        selected: isSel,
+        onTap: () => Navigator.of(context).pop(c.name),
+      );
+    }
+
+    Widget header(String text) => Container(
+          color: AppColors.cream,
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.forestDark)),
+        );
+
+    if (q.isEmpty) {
+      rows.add(header(context.tr('major_cities')));
+      for (final n in Catalog.majorCities) {
+        final c = Catalog.city(n);
+        if (c != null) rows.add(tile(c, showProvince: true));
+      }
+      for (final entry in pkProvinces.entries) {
+        final list = pkCities.where((c) => c.province == entry.key).toList()
+          ..sort((x, y) => x.name.compareTo(y.name));
+        rows.add(header(lang == 'ur' ? entry.value.$2 : entry.value.$1));
+        rows.addAll(list.map((c) => tile(c)));
+      }
+    } else {
+      final hits = pkCities.where((c) => c.name.toLowerCase().contains(q)).toList()
+        ..sort((x, y) {
+          // Names starting with the query first, then A–Z.
+          final sx = x.name.toLowerCase().startsWith(q) ? 0 : 1;
+          final sy = y.name.toLowerCase().startsWith(q) ? 0 : 1;
+          return sx != sy ? sx - sy : x.name.compareTo(y.name);
+        });
+      rows.addAll(hits.map((c) => tile(c, showProvince: true)));
+      final typed = _query.trim().replaceAll(RegExp(r'\s+'), ' ');
+      final exact = hits.any((c) => c.name.toLowerCase() == q);
+      if (!exact && Catalog.isValidCustomCity(typed)) {
+        rows.add(ListTile(
+          key: const Key('custom_city'),
+          leading: const Icon(Icons.add_location_alt_outlined, color: AppColors.forest),
+          title: Text(context.trf('use_custom_city', {'city': typed})),
+          subtitle: Text(context.tr('custom_city_help')),
+          onTap: () => Navigator.of(context).pop(typed),
+        ));
+      }
+    }
+
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.8,
+      height: MediaQuery.of(context).size.height * 0.85,
       child: Column(
         children: [
           Padding(
@@ -246,23 +294,9 @@ class _CitySheetState extends State<_CitySheet> {
             ),
           ),
           Expanded(
-            child: cities.isEmpty
+            child: rows.isEmpty
                 ? Center(child: Text(context.tr('no_results')))
-                : ListView.builder(
-                    itemCount: cities.length,
-                    itemBuilder: (ctx, i) {
-                      final c = cities[i];
-                      final isSel = c == widget.selected;
-                      return ListTile(
-                        title: Text(c),
-                        trailing: isSel
-                            ? const Icon(Icons.check, color: AppColors.forest)
-                            : null,
-                        selected: isSel,
-                        onTap: () => Navigator.of(context).pop(c),
-                      );
-                    },
-                  ),
+                : ListView(children: rows),
           ),
         ],
       ),

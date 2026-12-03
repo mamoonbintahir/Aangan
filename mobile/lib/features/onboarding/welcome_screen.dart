@@ -13,10 +13,10 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final features = [
-      ('🛒', context.tr('welcome_f1')),
-      ('🐐', context.tr('welcome_f2')),
-      ('🎙️', context.tr('welcome_f3')),
-      ('🏡', context.tr('welcome_f4')),
+      ('1', context.tr('welcome_f1')),
+      ('2', context.tr('welcome_f2')),
+      ('3', context.tr('welcome_f3')),
+      ('4', context.tr('welcome_f4')),
     ];
     return Scaffold(
       body: SafeArea(
@@ -47,15 +47,16 @@ class WelcomeScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Container(
-                        width: 48,
-                        height: 48,
+                        width: 36,
+                        height: 36,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: AppColors.sage,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          shape: BoxShape.circle,
                         ),
                         child: ExcludeSemantics(
-                            child: Text(f.$1, style: const TextStyle(fontSize: 24))),
+                            child: Text(f.$1,
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.forestDark))),
                       ),
                       const SizedBox(width: AppSpace.md),
                       Expanded(

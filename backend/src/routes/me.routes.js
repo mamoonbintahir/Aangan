@@ -6,7 +6,7 @@ const { Animal, Reminder, SavedListing, SavedDesign, Conversation, Report, Feedb
 const { requireUser } = require('../middleware/auth');
 const { validate, limits } = require('../middleware/common');
 const { ok, created, ah } = require('../utils/http');
-const { cityByName } = require('../data/catalog');
+const { isValidCity, canonicalCity } = require('../data/catalog');
 const { normalizePkPhone } = require('../utils/phone');
 const { deleteFirebaseUser } = require('../integrations/firebase');
 const { logger } = require('../utils/logger');
@@ -29,7 +29,7 @@ const profileSchema = z.object({
     if (!n) ctx.addIssue({ code: 'custom', message: 'Enter a valid Pakistani mobile number' });
     return n || p;
   }).optional(),
-  city: z.string().trim().refine((c) => cityByName.has(c.toLowerCase()), 'Unsupported city').optional(),
+  city: z.string().trim().refine(isValidCity, 'Unsupported city').transform(canonicalCity).optional(),
   interest: z.enum(['birds', 'livestock', 'both']).optional(),
   language: z.enum(['en', 'ur']).optional(),
   onboardingDone: z.boolean().optional(),

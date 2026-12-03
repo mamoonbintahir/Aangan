@@ -89,10 +89,10 @@ class HomeScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Row(
                   children: [
-                    _Shortcut(emoji: '🛒', label: context.tr('nav_market'), onTap: () => context.go(Routes.market)),
-                    _Shortcut(emoji: '🐐', label: context.tr('nav_animals'), onTap: () => context.go(Routes.animals)),
-                    _Shortcut(emoji: '🏡', label: context.tr('space_planner_short'), onTap: () => context.push(Routes.planner())),
-                    _Shortcut(emoji: '❤️', label: context.tr('saved'), onTap: () => context.push(Routes.saved)),
+                    _Shortcut(label: context.tr('nav_market'), onTap: () => context.go(Routes.market)),
+                    _Shortcut(label: context.tr('nav_animals'), onTap: () => context.go(Routes.animals)),
+                    _Shortcut(label: context.tr('space_planner_short'), onTap: () => context.push(Routes.planner())),
+                    _Shortcut(label: context.tr('saved'), onTap: () => context.push(Routes.saved)),
                   ],
                 ),
               ),
@@ -191,8 +191,7 @@ class _AskAiCard extends StatelessWidget {
 }
 
 class _Shortcut extends StatelessWidget {
-  const _Shortcut({required this.emoji, required this.label, required this.onTap});
-  final String emoji;
+  const _Shortcut({required this.label, required this.onTap});
   final String label;
   final VoidCallback onTap;
 
@@ -206,28 +205,21 @@ class _Shortcut extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(emoji, style: const TextStyle(fontSize: 26)),
-                ),
-                const SizedBox(height: 6),
-                Text(label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-              ],
+          child: Container(
+            height: 52,
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.border),
             ),
+            child: Text(label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.forestDark)),
           ),
         ),
       ),
@@ -253,8 +245,6 @@ class _WeatherChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(info.condition.emoji, style: const TextStyle(fontSize: 18)),
-            const SizedBox(width: 6),
             Text('${info.tempC}°', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(width: 6),
             Text(info.city, style: const TextStyle(fontSize: 13)),
@@ -272,10 +262,10 @@ class _WeatherTipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tip = info.tip!;
-    final (emoji, title, body) = switch (tip) {
-      WeatherTip.heat => ('🌡️', 'tip_heat_title', 'tip_heat_body'),
-      WeatherTip.rain => ('🌧️', 'tip_rain_title', 'tip_rain_body'),
-      WeatherTip.cold => ('❄️', 'tip_cold_title', 'tip_cold_body'),
+    final (title, body) = switch (tip) {
+      WeatherTip.heat => ('tip_heat_title', 'tip_heat_body'),
+      WeatherTip.rain => ('tip_rain_title', 'tip_rain_body'),
+      WeatherTip.cold => ('tip_cold_title', 'tip_cold_body'),
     };
     return AppCard(
       color: AppColors.warningBg,
@@ -284,8 +274,6 @@ class _WeatherTipCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 28)),
-          const SizedBox(width: AppSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,11 +331,11 @@ class _AnimalsPreview extends ConsumerWidget {
                         child: Column(
                           children: [
                             AnimalAvatar(
-                              emoji: a.category.emoji,
+                              label: a.category.label(context.lang),
+ asset: a.category.imageAsset,
                               seed: a.id,
                               photo: a.photo,
                               size: 88,
-                              emojiSize: 38,
                               semanticLabel: a.displayName(lang),
                             ),
                             const SizedBox(height: 6),

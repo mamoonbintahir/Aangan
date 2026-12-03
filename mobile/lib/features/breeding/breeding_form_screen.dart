@@ -35,7 +35,7 @@ class BreedingFormScreen extends ConsumerWidget {
       loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
       error: (_, __) => Scaffold(appBar: AppBar(), body: ErrorView(onRetry: () => ref.invalidate(animalProvider(animalId)))),
       data: (a) => a == null
-          ? Scaffold(appBar: AppBar(), body: EmptyView(emoji: '🫥', title: context.tr('not_found')))
+          ? Scaffold(appBar: AppBar(), body: EmptyView(title: context.tr('not_found')))
           : _Form(animal: a, record: record),
     );
   }
@@ -223,7 +223,7 @@ class _FormState extends ConsumerState<_Form> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text('${animal.category.emoji} ${animal.displayName(lang)}${animal.breed == null ? '' : ' · ${animal.breed}'}',
+              Text('${animal.displayName(lang)}${animal.breed == null ? '' : ' · ${animal.breed}'}',
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 16),
 
@@ -414,7 +414,7 @@ class _FormState extends ConsumerState<_Form> {
                   for (final p in _photos)
                     Stack(
                       children: [
-                        AnimalAvatar(emoji: '📷', seed: p, photo: p, size: 80, radius: 10, emojiSize: 24),
+                        AnimalAvatar(seed: p, photo: p, size: 80, radius: 10),
                         PositionedDirectional(
                           top: 0,
                           end: 0,

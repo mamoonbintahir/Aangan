@@ -46,9 +46,9 @@ class _InterestScreenState extends ConsumerState<InterestScreen> {
   @override
   Widget build(BuildContext context) {
     final options = [
-      (Interest.birds, '🦜', context.tr('birds'), context.tr('interest_birds_sub')),
-      (Interest.livestock, '🐐', context.tr('livestock'), context.tr('interest_livestock_sub')),
-      (Interest.both, '🏡', context.tr('both'), context.tr('interest_both_sub')),
+      (Interest.birds, context.tr('birds'), context.tr('interest_birds_sub')),
+      (Interest.livestock, context.tr('livestock'), context.tr('interest_livestock_sub')),
+      (Interest.both, context.tr('both'), context.tr('interest_both_sub')),
     ];
     return Scaffold(
       appBar: AppBar(title: const SetupProgress(step: 2)),
@@ -60,9 +60,8 @@ class _InterestScreenState extends ConsumerState<InterestScreen> {
             const SizedBox(height: AppSpace.xl),
             for (final o in options) ...[
               SelectTile(
-                emoji: o.$2,
-                title: o.$3,
-                subtitle: o.$4,
+                title: o.$2,
+                subtitle: o.$3,
                 selected: _selected == o.$1,
                 onTap: () => setState(() => _selected = o.$1),
               ),

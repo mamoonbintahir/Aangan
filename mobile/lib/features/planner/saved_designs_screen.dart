@@ -1,3 +1,4 @@
+import '../../core/widgets/animal_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +27,6 @@ class SavedDesignsScreen extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return EmptyView(
-              emoji: '📐',
               title: context.tr('no_designs'),
               message: context.tr('no_designs_sub'),
               actionLabel: context.tr('space_planner'),
@@ -52,7 +52,14 @@ class SavedDesignsScreen extends ConsumerWidget {
                         color: AppColors.sage,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
-                      child: Text(d.input.category.emoji, style: const TextStyle(fontSize: 28)),
+                      clipBehavior: Clip.antiAlias,
+                      child: AnimalAvatar(
+                        label: d.input.category.label(lang),
+                        asset: d.input.category.imageAsset,
+                        seed: d.input.category.id,
+                        size: 56,
+                        radius: AppRadius.sm,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

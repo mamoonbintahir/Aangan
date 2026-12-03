@@ -1,3 +1,4 @@
+import 'brand_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,7 +66,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Center(
-                child: ExcludeSemantics(child: Text('📍', style: TextStyle(fontSize: 64))),
+                child: BrandMark(size: 72),
               ),
               const SizedBox(height: AppSpace.lg),
               Text(context.tr('location_title'), style: Theme.of(context).textTheme.headlineSmall),

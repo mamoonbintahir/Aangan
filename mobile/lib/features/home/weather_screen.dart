@@ -26,7 +26,6 @@ class WeatherScreen extends ConsumerWidget {
         error: (_, __) => ErrorView(onRetry: () => ref.invalidate(myWeatherProvider)),
         data: (w) => w == null
             ? EmptyView(
-                emoji: '📍',
                 title: context.tr('weather_no_city'),
                 actionLabel: context.tr('edit_profile'),
                 onAction: () => context.push(Routes.editProfile),
@@ -55,12 +54,6 @@ class _Body extends StatelessWidget {
       HeatStress.moderate => (AppColors.warning, AppColors.warningBg),
       HeatStress.severe || HeatStress.danger => (AppColors.error, AppColors.errorBg),
     };
-    final seasonEmoji = switch (w.season) {
-      Season.summer => '☀️',
-      Season.monsoon => '🌧️',
-      Season.autumn => '🍂',
-      Season.winter => '❄️',
-    };
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -70,8 +63,6 @@ class _Body extends StatelessWidget {
           borderColor: AppColors.mutedBlue,
           child: Row(
             children: [
-              Text(w.condition.emoji, style: const TextStyle(fontSize: 48)),
-              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,8 +88,6 @@ class _Body extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(seasonEmoji, style: const TextStyle(fontSize: 28)),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,8 +112,6 @@ class _Body extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text('🐄', style: TextStyle(fontSize: 24)),
-                  const SizedBox(width: 8),
                   Expanded(child: Text(context.tr('livestock_heat'), style: const TextStyle(fontWeight: FontWeight.w700))),
                   Text('THI ${w.thiToday.toStringAsFixed(0)}',
                       style: TextStyle(fontWeight: FontWeight.w800, color: stressColor)),
@@ -146,8 +133,6 @@ class _Body extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text('🦜', style: TextStyle(fontSize: 24)),
-                  const SizedBox(width: 8),
                   Expanded(child: Text(context.tr('bird_comfort'), style: const TextStyle(fontWeight: FontWeight.w700))),
                 ],
               ),
@@ -168,7 +153,6 @@ class _Body extends StatelessWidget {
             children: [
               for (final d in w.days)
                 ListTile(
-                  leading: Text(d.condition.emoji, style: const TextStyle(fontSize: 24)),
                   title: Text('${Fmt.weekday(d.date)} · ${Fmt.date(d.date)}'),
                   subtitle: Text([
                     context.tr(d.condition.l10nKey),

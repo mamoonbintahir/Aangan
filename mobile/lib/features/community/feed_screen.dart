@@ -47,7 +47,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       body = ErrorView(onRetry: ctrl.refresh);
     } else if (s.items.isEmpty) {
       body = EmptyView(
-        emoji: '🐾',
         title: context.tr('feed_empty'),
         message: context.tr('feed_empty_sub'),
         actionLabel: context.tr('new_post'),
