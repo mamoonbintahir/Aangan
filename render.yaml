@@ -1,0 +1,51 @@
+# Render Blueprint: Dashboard > New > Blueprint > pick this repository.
+# Secrets marked sync: false are entered in the Render dashboard, never here.
+services:
+  - type: web
+    name: aangan-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free # sleeps after 15 min idle; first request then takes ~1 min. Keep awake with cron-job.org (see LAUNCH_GUIDE)
+    region: singapore # closest Render region to Pakistan
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_MODE
+        value: firebase
+      - key: MONGODB_URI
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_BASE64
+        sync: false
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: GEMINI_API_KEY # free key from aistudio.google.com
+        sync: false
+      - key: CRON_SECRET # cron-job.org sends this in the x-cron-secret header
+        generateValue: true
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ENABLE_JOBS
+        value: 'false' # free instances sleep, so jobs are triggered by cron-job.org instead
+
+  - type: web
+    name: aangan-admin
+    runtime: static
+    rootDir: admin
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

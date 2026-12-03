@@ -1,0 +1,304 @@
+openapi: 3.0.3
+info:
+  title: Aangan API
+  version: 1.0.0
+  description: |
+    REST API for the Aangan mobile app and admin panel.
+
+    **Auth (app):** `Authorization: Bearer <Firebase ID token>` from Firebase Phone Auth.
+    In local development (`AUTH_MODE=dev`) a token of the form `dev:+923001234567` is accepted.
+
+    **Auth (admin):** `POST /admin/login` returns a JWT; send it as a Bearer token.
+
+    **Envelope:** success `{ success: true, data, meta? }` · error `{ success: false, error: { code, message, details? } }`.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    page: { name: page, in: query, schema: { type: integer, minimum: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: validation_error }
+            message: { type: string }
+            details: { type: array, items: { type: object, properties: { path: { type: string }, message: { type: string } } } }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        phone: { type: string, example: '+923001234567' }
+        name: { type: string }
+        city: { type: string }
+        interest: { type: string, enum: [birds, livestock, both] }
+        language: { type: string, enum: [en, ur] }
+        onboardingDone: { type: boolean }
+        locationAllowed: { type: boolean }
+        notificationPrefs: { type: object, properties: { reminders: { type: boolean }, weather: { type: boolean }, market: { type: boolean } } }
+        role: { type: string }
+        status: { type: string }
+    ListingInput:
+      type: object
+      required: [title, categoryKey, price, city]
+      properties:
+        title: { type: string, minLength: 5, maxLength: 70 }
+        categoryKey: { type: string, example: goats }
+        breed: { type: string, nullable: true }
+        age: { type: string, nullable: true, description: Seller-provided text }
+        quantity: { type: integer, minimum: 1 }
+        price: { type: integer, minimum: 1, description: PKR }
+        city: { type: string, example: Lahore }
+        description: { type: string, maxLength: 1000 }
+        photos: { type: array, maxItems: 6, items: { type: string, format: uri } }
+        type: { type: string, enum: [sale, wanted] }
+        status: { type: string, enum: [draft, active], description: Drafts may be incomplete }
+    Listing:
+      allOf:
+        - $ref: '#/components/schemas/ListingInput'
+        - type: object
+          properties:
+            id: { type: string }
+            group: { type: string, enum: [birds, livestock] }
+            status: { type: string, enum: [draft, active, sold] }
+            createdAt: { type: string, format: date-time }
+            seller: { type: object, properties: { id: { type: string }, name: { type: string }, phone: { type: string }, since: { type: string, format: date-time } } }
+            sellerVerified: { type: boolean, description: Always false in V1 }
+            saved: { type: boolean }
+    Animal:
+      type: object
+      properties:
+        id: { type: string }
+        categoryKey: { type: string }
+        breed: { type: string, nullable: true }
+        name: { type: string, nullable: true }
+        photo: { type: string, nullable: true }
+        quantity: { type: integer }
+        age: { type: string, nullable: true }
+        acquiredOn: { type: string, format: date, nullable: true }
+        notes: { type: string, nullable: true }
+    Reminder:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        at: { type: string, format: date-time }
+        repeat: { type: string, enum: [none, daily, weekly, monthly] }
+        animalId: { type: string, nullable: true }
+        enabled: { type: boolean }
+    Message:
+      type: object
+      properties:
+        id: { type: string }
+        role: { type: string, enum: [user, assistant] }
+        text: { type: string }
+        imageUrl: { type: string, nullable: true }
+        viaVoice: { type: boolean }
+        urgent: { type: boolean, description: Assistant flagged a possible emergency }
+        createdAt: { type: string, format: date-time }
+    Conversation:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        animalId: { type: string, nullable: true }
+        messages: { type: array, items: { $ref: '#/components/schemas/Message' } }
+        updatedAt: { type: string, format: date-time }
+    PlannerInput:
+      type: object
+      required: [categoryKey, lengthFt, widthFt, indoor, city]
+      properties:
+        categoryKey: { type: string }
+        lengthFt: { type: number }
+        widthFt: { type: number }
+        heightFt: { type: number, nullable: true }
+        indoor: { type: boolean }
+        city: { type: string }
+        notes: { type: string, nullable: true }
+        lang: { type: string, enum: [en, ur] }
+    Plan:
+      type: object
+      properties:
+        source: { type: string, enum: [ai, rules] }
+        zones: { type: array, items: { type: object, properties: { key: { type: string }, share: { type: number } } } }
+        ventilation: { type: array, items: { type: string } }
+        shade: { type: array, items: { type: string } }
+        weather: { type: array, items: { type: string } }
+        welfare: { type: array, items: { type: string } }
+        improvements: { type: array, items: { type: string } }
+    Weather:
+      type: object
+      properties:
+        city: { type: string }
+        tempC: { type: integer }
+        humidity: { type: integer }
+        condition: { type: string, enum: [sunny, partlyCloudy, cloudy, rain, storm, fog, cold] }
+        tip: { type: string, nullable: true, enum: [heat, rain, cold] }
+        days: { type: array, items: { type: object, properties: { date: { type: string }, minC: { type: integer }, maxC: { type: integer }, condition: { type: string } } } }
+        updatedAt: { type: string, format: date-time }
+        stale: { type: boolean }
+  responses:
+    Error: { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+paths:
+  /catalog:
+    get: { tags: [Catalog], security: [], summary: 'Categories, breeds and supported cities (public)', responses: { '200': { description: OK } } }
+  /auth/session:
+    post: { tags: [Account], summary: 'Create/refresh the session after Firebase sign-in', responses: { '200': { description: '{ user, isNew }' }, '401': { $ref: '#/components/responses/Error' } } }
+  /me:
+    get: { tags: [Account], summary: 'Current user', responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } } } }
+    patch: { tags: [Account], summary: 'Update profile / onboarding / notification preferences', requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }, responses: { '200': { description: OK }, '400': { $ref: '#/components/responses/Error' } } }
+    delete: { tags: [Account], summary: 'Permanently delete the account and all personal data', responses: { '200': { description: OK } } }
+  /me/fcm-token:
+    post: { tags: [Account], summary: 'Register a push token', requestBody: { content: { application/json: { schema: { type: object, properties: { token: { type: string } } } } } }, responses: { '200': { description: OK } } }
+    delete: { tags: [Account], summary: 'Remove a push token', responses: { '200': { description: OK } } }
+  /feedback:
+    post: { tags: [Account], summary: 'Send feedback', requestBody: { content: { application/json: { schema: { type: object, properties: { message: { type: string } } } } } }, responses: { '201': { description: Created } } }
+  /listings:
+    get:
+      tags: [Marketplace]
+      summary: Browse/search active listings
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: group, in: query, schema: { type: string, enum: [birds, livestock] } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: minPrice, in: query, schema: { type: integer } }
+        - { name: maxPrice, in: query, schema: { type: integer } }
+        - { name: type, in: query, schema: { type: string, enum: [sale, wanted] } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, price_asc, price_desc] } }
+        - { $ref: '#/components/parameters/page' }
+        - { $ref: '#/components/parameters/limit' }
+      responses: { '200': { description: 'Listings; meta = { page, limit, total, hasMore }', content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Listing' } } } } } }
+    post: { tags: [Marketplace], summary: 'Create a listing or draft (restricted species rejected)', requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/ListingInput' } } } }, responses: { '201': { description: Created }, '400': { $ref: '#/components/responses/Error' } } }
+  /listings/recommended:
+    get: { tags: [Marketplace], summary: 'Listings for Home (interest + city)', responses: { '200': { description: OK } } }
+  /listings/mine:
+    get: { tags: [Marketplace], summary: 'My listings (active, drafts, sold)', responses: { '200': { description: OK } } }
+  /listings/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Marketplace], summary: 'Listing detail', responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/Error' } } }
+    patch: { tags: [Marketplace], summary: 'Edit own listing', responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Error' } } }
+    delete: { tags: [Marketplace], summary: 'Delete own listing', responses: { '200': { description: OK } } }
+  /listings/{id}/sold:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post: { tags: [Marketplace], summary: 'Mark own listing as sold', responses: { '200': { description: OK } } }
+  /listings/{id}/report:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post: { tags: [Safety], summary: 'Report a listing', requestBody: { content: { application/json: { schema: { type: object, properties: { reason: { type: string, enum: [scam, prohibited_species, welfare, wrong_info, offensive, other] }, details: { type: string } } } } } }, responses: { '201': { description: Created } } }
+  /users/{id}/block:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post: { tags: [Safety], summary: 'Block a seller (hides their listings)', responses: { '200': { description: OK } } }
+  /users/{id}/report:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post: { tags: [Safety], summary: 'Report a user', responses: { '201': { description: Created } } }
+  /saved:
+    get: { tags: [Marketplace], summary: 'Saved listings', responses: { '200': { description: OK } } }
+  /saved/ids:
+    get: { tags: [Marketplace], summary: 'Ids of saved listings', responses: { '200': { description: OK } } }
+  /saved/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    put: { tags: [Marketplace], summary: 'Save a listing', responses: { '200': { description: OK } } }
+    delete: { tags: [Marketplace], summary: 'Unsave a listing', responses: { '200': { description: OK } } }
+  /uploads/image:
+    post:
+      tags: [Uploads]
+      summary: Upload an image (JPEG/PNG/WebP/HEIC, max 8 MB). Returns { url }.
+      parameters: [{ name: folder, in: query, schema: { type: string, enum: [listings, animals, ai] } }]
+      requestBody: { content: { multipart/form-data: { schema: { type: object, properties: { file: { type: string, format: binary } } } } } }
+      responses: { '201': { description: Created }, '400': { $ref: '#/components/responses/Error' } }
+  /animals:
+    get: { tags: [My Animals], summary: 'My animals (private)', responses: { '200': { description: OK } } }
+    post: { tags: [My Animals], summary: 'Add an animal or group', requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Animal' } } } }, responses: { '201': { description: Created } } }
+  /animals/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [My Animals], summary: 'Get animal', responses: { '200': { description: OK } } }
+    patch: { tags: [My Animals], summary: 'Update animal', responses: { '200': { description: OK } } }
+    delete: { tags: [My Animals], summary: 'Delete animal (and its reminders)', responses: { '200': { description: OK } } }
+  /reminders:
+    get: { tags: [Reminders], summary: 'My reminders', parameters: [{ name: animalId, in: query, schema: { type: string } }], responses: { '200': { description: OK } } }
+    post: { tags: [Reminders], summary: 'Create reminder', requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Reminder' } } } }, responses: { '201': { description: Created } } }
+  /reminders/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch: { tags: [Reminders], summary: 'Update reminder', responses: { '200': { description: OK } } }
+    delete: { tags: [Reminders], summary: 'Delete reminder', responses: { '200': { description: OK } } }
+  /weather:
+    get: { tags: [Weather], summary: 'City weather + 7-day forecast (cached)', parameters: [{ name: city, in: query, schema: { type: string } }], responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Weather' } } } }, '503': { $ref: '#/components/responses/Error' } } }
+  /ai/status:
+    get: { tags: [AI], summary: 'Which AI features are available', responses: { '200': { description: '{ chat, voice, vision }' } } }
+  /ai/conversations:
+    get: { tags: [AI], summary: 'My conversations (without messages)', responses: { '200': { description: OK } } }
+    post: { tags: [AI], summary: 'Start a conversation (optionally about an animal)', requestBody: { content: { application/json: { schema: { type: object, properties: { animalId: { type: string } } } } } }, responses: { '201': { description: Created } } }
+  /ai/conversations/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [AI], summary: 'Conversation with messages', responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Conversation' } } } } } }
+    delete: { tags: [AI], summary: 'Delete conversation', responses: { '200': { description: OK } } }
+  /ai/conversations/{id}/messages:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post: { tags: [AI], summary: 'Ask a question; returns the updated conversation', requestBody: { content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string }, imageUrl: { type: string }, viaVoice: { type: boolean }, lang: { type: string, enum: [en, ur] } } } } } }, responses: { '200': { description: '{ conversation, source: ai|fallback }' } } }
+  /ai/transcribe:
+    post: { tags: [AI], summary: 'Urdu speech-to-text', parameters: [{ name: lang, in: query, schema: { type: string, enum: [ur, en] } }], requestBody: { content: { multipart/form-data: { schema: { type: object, properties: { file: { type: string, format: binary } } } } } }, responses: { '200': { description: '{ text }' }, '503': { $ref: '#/components/responses/Error' } } }
+  /ai/speech:
+    post: { tags: [AI], summary: 'Text-to-speech (audio/mpeg)', requestBody: { content: { application/json: { schema: { type: object, properties: { text: { type: string }, lang: { type: string } } } } } }, responses: { '200': { description: MP3 audio }, '503': { $ref: '#/components/responses/Error' } } }
+  /ai/listing-assistant:
+    post: { tags: [AI], summary: 'Improve/translate a listing description using only seller facts', responses: { '200': { description: '{ text, source }' } } }
+  /planner/generate:
+    post: { tags: [Space Planner], summary: 'Generate a conceptual plan', requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/PlannerInput' } } } }, responses: { '200': { description: '{ input, plan }', content: { application/json: { schema: { type: object, properties: { input: { $ref: '#/components/schemas/PlannerInput' }, plan: { $ref: '#/components/schemas/Plan' } } } } } } } }
+  /planner/designs:
+    get: { tags: [Space Planner], summary: 'Saved designs', responses: { '200': { description: OK } } }
+    post: { tags: [Space Planner], summary: 'Save a design ({ input, plan })', responses: { '201': { description: Created } } }
+  /planner/designs/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Space Planner], summary: 'Get design', responses: { '200': { description: OK } } }
+    delete: { tags: [Space Planner], summary: 'Delete design', responses: { '200': { description: OK } } }
+  /admin/login:
+    post: { tags: [Admin], security: [], summary: 'Staff login', requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string }, password: { type: string } } } } } }, responses: { '200': { description: '{ token, user }' } } }
+  /admin/me: { get: { tags: [Admin], summary: 'Current staff user', responses: { '200': { description: OK } } } }
+  /admin/stats: { get: { tags: [Admin], summary: 'Dashboard numbers', responses: { '200': { description: OK } } } }
+  /admin/users:
+    get: { tags: [Admin], summary: 'Users (q, status, role, page, limit)', responses: { '200': { description: OK } } }
+  /admin/users/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch: { tags: [Admin], summary: 'Suspend/activate or change role (admin only)', responses: { '200': { description: OK } } }
+  /admin/listings:
+    get: { tags: [Admin], summary: 'All listings (status, category, reported, q)', responses: { '200': { description: OK } } }
+  /admin/listings/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch: { tags: [Admin], summary: 'Remove or restore a listing', responses: { '200': { description: OK } } }
+  /admin/reports:
+    get: { tags: [Admin], summary: 'Reports queue (status=open|actioned|dismissed)', responses: { '200': { description: OK } } }
+  /admin/reports/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch: { tags: [Admin], summary: 'Resolve a report (optionally remove the listing)', responses: { '200': { description: OK } } }
+  /admin/categories:
+    get: { tags: [Admin], summary: 'Categories & breeds', responses: { '200': { description: OK } } }
+    post: { tags: [Admin], summary: 'Add category (admin)', responses: { '201': { description: Created } } }
+  /admin/categories/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch: { tags: [Admin], summary: 'Edit category/breeds (admin)', responses: { '200': { description: OK } } }
+  /admin/ai-config:
+    get: { tags: [Admin], summary: 'AI settings (admin)', responses: { '200': { description: OK } } }
+    put: { tags: [Admin], summary: 'Update AI settings (admin)', responses: { '200': { description: OK } } }
+  /admin/knowledge:
+    get: { tags: [Admin], summary: 'Curated knowledge notes (admin)', responses: { '200': { description: OK } } }
+    post: { tags: [Admin], summary: 'Add note (admin)', responses: { '201': { description: Created } } }
+  /admin/knowledge/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch: { tags: [Admin], summary: 'Edit note', responses: { '200': { description: OK } } }
+    delete: { tags: [Admin], summary: 'Delete note', responses: { '200': { description: OK } } }
+  /admin/restricted-keywords:
+    get: { tags: [Admin], summary: 'Protected-species blocklist (admin)', responses: { '200': { description: OK } } }
+    put: { tags: [Admin], summary: 'Replace blocklist (admin)', responses: { '200': { description: OK } } }
+  /admin/feedback:
+    get: { tags: [Admin], summary: 'User feedback', responses: { '200': { description: OK } } }
+  /admin/feedback/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch: { tags: [Admin], summary: 'Mark feedback read', responses: { '200': { description: OK } } }
