@@ -1,0 +1,43 @@
+
+> aangan-backend@1.0.0 test
+> npm run lint && jest --runInBand
+
+
+> aangan-backend@1.0.0 lint
+> eslint src tests scripts
+
+PASS tests/breeding_feed.test.js
+PASS tests/ai_planner_weather.test.js
+FAIL tests/listings.test.js
+  ● create › rejects unknown category, bad price and bad city
+
+    expected 400 "Bad Request", got 201 "Created"
+
+    [0m [90m 39 |[39m     expect(([36mawait[39m post(listing({ categoryKey[33m:[39m [32m'dragons'[39m }))[33m.[39mexpect([35m400[39m))[33m.[39mbody[33m.[39merror[33m.[39mcode)[33m.[39mtoBe([32m'unknown_category'[39m)[33m;[39m
+     [90m 40 |[39m     [36mawait[39m post(listing({ price[33m:[39m [35m0[39m }))[33m.[39mexpect([35m400[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 41 |[39m     [36mawait[39m post(listing({ city[33m:[39m [32m'Gotham'[39m }))[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m    |[39m                                             [31m[1m^[22m[39m
+     [90m 42 |[39m   })[33m;[39m
+     [90m 43 |[39m
+     [90m 44 |[39m   test([32m'drafts can be incomplete and are private'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.expect (tests/listings.test.js:41:45)
+      ----
+      at Test._assertStatus (node_modules/supertest/lib/test.js:535:14)
+      at node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (node_modules/supertest/lib/test.js:432:23)
+      at localAssert (node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (node_modules/supertest/lib/test.js:126:7)
+
+PASS tests/admin_uploads.test.js
+PASS tests/animals_reminders.test.js
+PASS tests/auth_profile.test.js
+PASS tests/unit.test.js
+PASS tests/cities.test.js
+
+Test Suites: 1 failed, 7 passed, 8 total
+Tests:       1 failed, 126 passed, 127 total
+Snapshots:   0 total
+Time:        8.11 s
+Ran all test suites.
