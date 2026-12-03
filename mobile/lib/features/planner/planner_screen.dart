@@ -128,7 +128,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                 children: [
                   for (final c in Catalog.categories)
                     ChoiceChip(
-                      label: Text('${c.label(lang)}'),
+                      label: Text(c.label(lang)),
                       selected: _categoryId == c.id,
                       onSelected: (_) => setState(() {
                         _categoryId = c.id;

@@ -38,7 +38,7 @@ describe('create', () => {
   test('rejects unknown category, bad price and bad city', async () => {
     expect((await post(listing({ categoryKey: 'dragons' })).expect(400)).body.error.code).toBe('unknown_category');
     await post(listing({ price: 0 })).expect(400);
-    await post(listing({ city: 'Gotham' })).expect(400);
+    await post(listing({ city: 'Gotham 123!' })).expect(400);
   });
 
   test('drafts can be incomplete and are private', async () => {

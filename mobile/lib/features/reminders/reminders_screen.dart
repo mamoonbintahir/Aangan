@@ -228,7 +228,7 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
                   children: [
                     for (final a in animals)
                       ChoiceChip(
-                        label: Text('${a.displayName(lang)}'),
+                        label: Text(a.displayName(lang)),
                         selected: _animalId == a.id,
                         onSelected: (sel) => setState(() => _animalId = sel ? a.id : null),
                       ),
