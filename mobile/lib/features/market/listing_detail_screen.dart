@@ -188,7 +188,7 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    Chip(label: Text('${l.category.label(lang)}')),
+                    Chip(label: Text(l.category.label(lang))),
                     if (l.breed != null) Chip(label: Text(l.breed!)),
                     if (l.type == ListingType.wanted) Chip(label: Text(context.tr('wanted'))),
                   ],

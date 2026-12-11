@@ -274,7 +274,7 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                 children: [
                   for (final c in cats)
                     ChoiceChip(
-                      label: Text('${c.label(lang)}'),
+                      label: Text(c.label(lang)),
                       selected: _categoryId == c.id,
                       onSelected: (_) => setState(() {
                         _categoryId = c.id;

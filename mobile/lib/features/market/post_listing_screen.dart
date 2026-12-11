@@ -620,7 +620,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
                         Text(preview.title, style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 6),
                         Text([
-                          '${preview.category.label(lang)}',
+                          preview.category.label(lang),
                           if (preview.breed != null) preview.breed!,
                           if (preview.age != null) preview.age!,
                           '× ${preview.quantity}',

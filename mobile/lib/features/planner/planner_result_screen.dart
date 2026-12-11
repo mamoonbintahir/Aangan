@@ -358,7 +358,7 @@ class _PlanPainter extends CustomPainter {
     const pad = 28.0;
     final sx = (size.width - pad - 8) / lengthFt;
     final sy = (size.height - pad - 8) / widthFt;
-    final origin = const Offset(pad, pad);
+    const origin = Offset(pad, pad);
     final outline = Paint()
       ..color = AppColors.charcoal
       ..style = PaintingStyle.stroke

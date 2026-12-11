@@ -50,7 +50,7 @@ class WelcomeScreen extends StatelessWidget {
                         width: 36,
                         height: 36,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.sage,
                           shape: BoxShape.circle,
                         ),

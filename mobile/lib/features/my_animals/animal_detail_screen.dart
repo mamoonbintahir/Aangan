@@ -126,7 +126,7 @@ class _AnimalDetail extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
-                      _Row(context.tr('category'), '${a.category.label(lang)}'),
+                      _Row(context.tr('category'), a.category.label(lang)),
                       if (a.breed != null) _Row(context.tr('breed'), a.breed!),
                       _Row(context.tr('quantity'), '${a.quantity}'),
                       _Row(context.tr('sex'), context.tr('sex_${a.sex.name}')),

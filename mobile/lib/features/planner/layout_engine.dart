@@ -12,7 +12,6 @@
 
 import 'dart:math' as math;
 
-import '../../data/catalog.dart';
 import '../../data/models/space_design.dart';
 
 enum SetupType { cageRack, aviary, loft, coopRun, tieStall, loosePen, machan }
@@ -213,7 +212,7 @@ List<LayoutOption> _cageRack(SpaceInput i, String lang) {
         BuildItem(_t(lang, 'Natural wood perches', 'قدرتی لکڑی کے اڈے'), b.perch, '${cages * 2}'),
         BuildItem(_t(lang, 'Feed + water cups', 'دانے اور پانی کے کپ'), _t(lang, 'clip-on, outside access', 'باہر سے بھرنے والے'), '${cages * 2}'),
         BuildItem(_t(lang, 'Rack frame (steel angle / pipe)', 'ریک کا فریم (لوہے کا اینگل / پائپ)'),
-            '${_t(lang, '$tiers tiers, lowest 18 in off floor', '$tiers منزلیں، نیچے والی فرش سے 18 انچ اوپر')}', '1'),
+            _t(lang, '$tiers tiers, lowest 18 in off floor', '$tiers منزلیں، نیچے والی فرش سے 18 انچ اوپر'), '1'),
       ];
 
   List<(String, String)> specs() => [
