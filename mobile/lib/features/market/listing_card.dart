@@ -89,8 +89,6 @@ class ListingCard extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textMuted),
-                        const SizedBox(width: 2),
                         Expanded(
                           child: Text(listing.city,
                               maxLines: 1,
@@ -137,18 +135,19 @@ class _SaveButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return IconButton(
-      tooltip: context.tr(saved ? 'unsave' : 'save'),
-      style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.92)),
-      icon: Icon(saved ? Icons.favorite : Icons.favorite_border,
-          color: saved ? AppColors.error : AppColors.charcoal, size: 20),
+    return TextButton(
+      style: TextButton.styleFrom(
+        backgroundColor: Colors.white.withValues(alpha: 0.92),
+        foregroundColor: saved ? AppColors.error : AppColors.charcoal,
+        visualDensity: VisualDensity.compact,
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+      ),
       onPressed: () async {
         try {
           await ref.read(savedIdsProvider.notifier).toggle(listingId);
         } catch (_) {
           if (context.mounted) showSnack(context, context.tr('error_message'), error: true);
         }
-      },
-    );
+      }, child: Text(context.tr(saved ? 'unsave' : 'save')));
   }
 }

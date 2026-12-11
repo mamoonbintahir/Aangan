@@ -20,16 +20,11 @@ class AnimalsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.tr('nav_animals')),
         actions: [
-          IconButton(
-            tooltip: context.tr('reminders'),
-            icon: const Icon(Icons.notifications_none),
-            onPressed: () => context.push(Routes.reminders()),
-          ),
+          TextButton(onPressed: () => context.push(Routes.reminders()), child: Text(context.tr('reminders'))),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(Routes.addAnimal),
-        icon: const Icon(Icons.add),
         label: Text(context.tr('add_animal')),
       ),
       body: async.when(
@@ -51,8 +46,6 @@ class AnimalsScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.lock_outline, size: 16, color: AppColors.textMuted),
-                    const SizedBox(width: 6),
                     Expanded(
                       child: Text(context.tr('private_note'), style: Theme.of(context).textTheme.bodySmall),
                     ),

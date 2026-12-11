@@ -72,10 +72,7 @@ class SavedDesignsScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: context.tr('delete'),
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
+                    TextButton(onPressed: () async {
                         final ok = await showConfirmDialog(context,
                             title: context.tr('delete_design'),
                             message: context.tr('delete_design_msg'),
@@ -84,8 +81,7 @@ class SavedDesignsScreen extends ConsumerWidget {
                         if (!ok) return;
                         await ref.read(plannerRepositoryProvider).delete(d.id);
                         ref.invalidate(savedDesignsProvider);
-                      },
-                    ),
+                      }, child: Text(context.tr('delete'))),
                   ],
                 ),
               );

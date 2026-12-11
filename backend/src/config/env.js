@@ -40,6 +40,10 @@ const env = {
 
   // Weather (Open-Meteo needs no key)
   weatherBaseUrl: process.env.WEATHER_BASE_URL || 'https://api.open-meteo.com/v1/forecast',
+  // Free AI sample pictures for the Space Planner (Pollinations). Key optional.
+  imageGenUrl: process.env.IMAGE_GEN_URL || 'https://image.pollinations.ai',
+  imageGenKeyedUrl: process.env.IMAGE_GEN_KEYED_URL || 'https://gen.pollinations.ai/image',
+  pollinationsKey: process.env.POLLINATIONS_KEY || '',
   geocodingUrl: process.env.GEOCODING_URL || 'https://geocoding-api.open-meteo.com/v1/search',
   weatherFallbackUrl: process.env.WEATHER_FALLBACK_URL || 'https://api.met.no/weatherapi/locationforecast/2.0/compact',
   weatherCacheMinutes: Number(process.env.WEATHER_CACHE_MINUTES || 30),

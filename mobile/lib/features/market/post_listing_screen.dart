@@ -293,11 +293,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          leading: IconButton(
-            tooltip: context.tr('back'),
-            icon: Icon(_step == 0 ? Icons.close : Icons.arrow_back),
-            onPressed: _back,
-          ),
+          leading: TextButton(onPressed: _back, child: Text(context.tr('back'))),
           title: Text(context.tr(widget.editId == null ? 'post_listing' : 'edit_listing')),
           actions: [
             if (_categoryId != null)
@@ -322,7 +318,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
             child: _step == _steps - 1
                 ? AppButton(
                     label: context.tr(_existing?.status == ListingStatus.active ? 'save_changes' : 'publish'),
-                    icon: Icons.check,
                     loading: _saving,
                     onPressed: () => _save(ListingStatus.active),
                   )
@@ -381,7 +376,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
             ),
             const SizedBox(height: 12),
             SelectTile(
-              icon: Icons.search,
               title: context.tr('type_wanted'),
               subtitle: context.tr('wanted_sub'),
               selected: _type == ListingType.wanted,
@@ -433,12 +427,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
                       PositionedDirectional(
                         top: 2,
                         end: 2,
-                        child: IconButton(
-                          tooltip: context.tr('remove'),
-                          style: IconButton.styleFrom(backgroundColor: Colors.black54),
-                          icon: const Icon(Icons.close, color: Colors.white, size: 18),
-                          onPressed: () => setState(() => _photos.removeAt(i)),
-                        ),
+                        child: TextButton(onPressed: () => setState(() => _photos.removeAt(i)), child: Text(context.tr('remove'))),
                       ),
                       if (i == 0)
                         PositionedDirectional(
@@ -581,7 +570,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
                 Expanded(
                   child: AppButton(
                     label: context.tr('improve_with_ai'),
-                    icon: Icons.auto_awesome,
                     variant: AppButtonVariant.secondary,
                     loading: _aiBusy,
                     onPressed: () => _improveWithAi(),
@@ -591,7 +579,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
                 Expanded(
                   child: AppButton(
                     label: context.tr('translate'),
-                    icon: Icons.translate,
                     variant: AppButtonVariant.secondary,
                     onPressed: _aiBusy ? null : () => _improveWithAi(translate: true),
                   ),
@@ -657,9 +644,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
               (5, 'edit_description'),
             ])
               ListTile(
-                leading: const Icon(Icons.edit_outlined),
                 title: Text(context.tr(label)),
-                trailing: const Icon(Icons.chevron_right),
                 onTap: () => setState(() => _step = i),
               ),
             const SizedBox(height: 8),
@@ -692,7 +677,6 @@ class _AddPhotoTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.photo_library_outlined),
                   title: Text(ctx.tr('from_gallery')),
                   onTap: () {
                     Navigator.of(ctx).pop();
@@ -700,7 +684,6 @@ class _AddPhotoTile extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_camera_outlined),
                   title: Text(ctx.tr('take_photo')),
                   onTap: () {
                     Navigator.of(ctx).pop();
@@ -714,8 +697,7 @@ class _AddPhotoTile extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.add_a_photo_outlined, color: AppColors.forest, size: 28),
-            const SizedBox(height: 4),
+            const Text('+', style: TextStyle(color: AppColors.forest, fontSize: 28, fontWeight: FontWeight.w300)),
             Text(context.tr('add_photo'),
                 style: const TextStyle(color: AppColors.forest, fontWeight: FontWeight.w600, fontSize: 12.5)),
           ],

@@ -77,7 +77,6 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
               const Spacer(),
               AppButton(
                 label: context.tr('allow_location'),
-                icon: Icons.my_location,
                 loading: _saving,
                 onPressed: () => _finish(allow: true),
               ),

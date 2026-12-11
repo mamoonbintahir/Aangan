@@ -28,17 +28,14 @@ class AiHomeScreen extends ConsumerWidget {
               Expanded(
                 child: AppButton(
                   label: context.tr('new_chat'),
-                  icon: Icons.add_comment_outlined,
                   onPressed: () => context.push(Routes.newChat()),
                 ),
               ),
               const SizedBox(width: 12),
-              IconButton.filledTonal(
-                tooltip: context.tr('ask_by_voice'),
-                iconSize: 28,
-                padding: const EdgeInsets.all(12),
-                icon: const Icon(Icons.mic),
+              FilledButton.tonal(
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                 onPressed: () => context.push(Routes.newChat(voice: true)),
+                child: Text(context.tr('speak')),
               ),
             ],
           ),
@@ -64,7 +61,7 @@ class AiHomeScreen extends ConsumerWidget {
                   color: AppColors.error,
                   alignment: AlignmentDirectional.centerEnd,
                   padding: const EdgeInsetsDirectional.only(end: 24),
-                  child: const Icon(Icons.delete_outline, color: Colors.white),
+                  child: Text(context.tr('delete'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                 ),
                 confirmDismiss: (_) => showConfirmDialog(context,
                     title: context.tr('delete_chat'),
@@ -76,10 +73,6 @@ class AiHomeScreen extends ConsumerWidget {
                   ref.invalidate(conversationsProvider);
                 },
                 child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: AppColors.sage,
-                    child: Icon(Icons.chat_bubble_outline, color: AppColors.forest),
-                  ),
                   title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(c.preview, maxLines: 1, overflow: TextOverflow.ellipsis),

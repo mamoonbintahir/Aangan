@@ -11,6 +11,8 @@ class SpaceInput {
     this.heightFt,
     this.notes,
     this.quantity,
+    this.setupType,
+    this.breed,
   });
 
   final String categoryId;
@@ -21,6 +23,12 @@ class SpaceInput {
   final String city;
   final String? notes;
   final int? quantity;
+
+  /// What the user wants to build (see SetupType keys in layout_engine.dart).
+  final String? setupType;
+
+  /// Optional breed/type (decides cage and nest sizes for birds).
+  final String? breed;
 
   AnimalCategory get category => Catalog.byId(categoryId);
   double get areaSqFt => lengthFt * widthFt;
@@ -33,6 +41,8 @@ class SpaceInput {
         indoor: j['indoor'] == true,
         city: (j['city'] as String?) ?? '',
         notes: str(j['notes']),
+        setupType: str(j['setupType']),
+        breed: str(j['breed']),
       );
 
   Map<String, dynamic> toApi({String? lang}) => compact({
@@ -43,6 +53,8 @@ class SpaceInput {
         'indoor': indoor,
         'city': city,
         'notes': notes,
+        'setupType': setupType,
+        'breed': breed,
         'lang': lang,
       });
 }

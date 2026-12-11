@@ -155,8 +155,6 @@ class _AskAiCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 18),
-                          const SizedBox(width: 8),
                           Text(context.tr('type_question'),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                         ],
@@ -175,9 +173,10 @@ class _AskAiCard extends StatelessWidget {
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => context.push(Routes.newChat(voice: true)),
-                    child: const Padding(
-                      padding: EdgeInsets.all(18),
-                      child: Icon(Icons.mic, color: AppColors.forest, size: 32),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Text(context.tr('speak'),
+                          style: const TextStyle(color: AppColors.forest, fontWeight: FontWeight.w800, fontSize: 15)),
                     ),
                   ),
                 ),
@@ -363,7 +362,8 @@ class _AnimalsPreview extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(AppRadius.md),
                             border: Border.all(color: AppColors.forest, width: 1.4),
                           ),
-                          child: const Icon(Icons.add, color: AppColors.forest, size: 32),
+                          alignment: Alignment.center,
+                          child: const Text('+', style: TextStyle(color: AppColors.forest, fontSize: 34, fontWeight: FontWeight.w300)),
                         ),
                         const SizedBox(height: 6),
                         Text(context.tr('add'),
@@ -406,7 +406,6 @@ class _RemindersPreview extends ConsumerWidget {
               children: [
                 for (final r in list.take(3))
                   ListTile(
-                    leading: const Icon(Icons.notifications_active_outlined),
                     title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text(Fmt.dateTime(r.nextOccurrence(now))),
                     onTap: () => context.push(Routes.reminders()),

@@ -111,20 +111,19 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
                         end: 0,
                         child: InkWell(
                           onTap: () => setState(() => _photos.remove(p)),
-                          child: const CircleAvatar(
-                            radius: 12,
-                            backgroundColor: Colors.black54,
-                            child: Icon(Icons.close, size: 14, color: Colors.white),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+                            child: Text(context.tr('remove'), style: const TextStyle(color: Colors.white, fontSize: 11)),
                           ),
                         ),
                       ),
                     ],
                   ),
                 if (_photos.length < 6)
-                  OutlinedButton.icon(
+                  OutlinedButton(
                     onPressed: _addPhotos,
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    label: Text(context.tr('add_photos')),
+                    child: Text(context.tr('add_photos')),
                   ),
               ],
             ),

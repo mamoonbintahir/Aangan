@@ -214,7 +214,7 @@ class _FormState extends ConsumerState<_Form> {
             : (clutch ? 'edit_clutch' : 'edit_cross'))),
         actions: [
           if (widget.record != null)
-            IconButton(tooltip: context.tr('delete'), icon: const Icon(Icons.delete_outline), onPressed: _delete),
+            TextButton(onPressed: _delete, child: Text(context.tr('delete'))),
         ],
       ),
       body: SafeArea(
@@ -230,13 +230,12 @@ class _FormState extends ConsumerState<_Form> {
               // Start date
               Text(context.tr(clutch ? 'laid_date' : 'cross_date'), style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              OutlinedButton(
                 onPressed: () async {
                   final d = await _date(_start, DateTime.now().subtract(const Duration(days: 3 * 365)));
                   if (d != null) setState(() => _start = d);
                 },
-                icon: const Icon(Icons.event),
-                label: Text(Fmt.date(_start)),
+                child: Text(Fmt.date(_start)),
               ),
 
               // Live expected date
@@ -360,13 +359,12 @@ class _FormState extends ConsumerState<_Form> {
               ),
               if (_status != BreedingStatus.expecting) ...[
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                OutlinedButton(
                   onPressed: () async {
                     final d = await _date(_outcome ?? DateTime.now(), _start);
                     if (d != null) setState(() => _outcome = d);
                   },
-                  icon: const Icon(Icons.event_available),
-                  label: Text(context.trf(clutch ? 'hatched_on' : 'born_on_date', {'date': _outcome == null ? '–' : Fmt.date(_outcome!)})),
+                  child: Text(context.trf(clutch ? 'hatched_on' : 'born_on_date', {'date': _outcome == null ? '–' : Fmt.date(_outcome!)})),
                 ),
               ],
               if (_status == BreedingStatus.done) ...[
@@ -420,11 +418,11 @@ class _FormState extends ConsumerState<_Form> {
                           end: 0,
                           child: InkWell(
                             onTap: () => setState(() => _photos.remove(p)),
-                            child: const CircleAvatar(
-                              radius: 12,
-                              backgroundColor: Colors.black54,
-                              child: Icon(Icons.close, size: 14, color: Colors.white),
-                            ),
+                            child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+                            child: Text(context.tr('remove'), style: const TextStyle(color: Colors.white, fontSize: 11)),
+                          ),
                           ),
                         ),
                       ],
@@ -440,7 +438,9 @@ class _FormState extends ConsumerState<_Form> {
                           border: Border.all(color: AppColors.border),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.add_a_photo_outlined, color: AppColors.textMuted),
+                        padding: const EdgeInsets.all(6),
+                        alignment: Alignment.center,
+                        child: Text(context.tr('add_photos'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                       ),
                     ),
                 ],

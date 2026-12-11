@@ -115,11 +115,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                     style: Theme.of(context).textTheme.bodySmall),
                                 subtitle: Text(c.text, style: Theme.of(context).textTheme.bodyLarge),
                                 trailing: c.mine
-                                    ? IconButton(
-                                        tooltip: context.tr('delete'),
-                                        icon: const Icon(Icons.delete_outline, size: 20),
-                                        onPressed: () => _deleteComment(post, c),
-                                      )
+                                    ? TextButton(onPressed: () => _deleteComment(post, c), child: Text(context.tr('delete')))
                                     : null,
                               ),
                           ],
@@ -143,13 +139,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       decoration: InputDecoration(hintText: context.tr('write_comment'), counterText: ''),
                     ),
                   ),
-                  IconButton(
-                    tooltip: context.tr('send'),
-                    onPressed: _sending ? null : () => _send(post),
-                    icon: _sending
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.send, color: AppColors.forest),
-                  ),
+                  TextButton(onPressed: _sending ? null : () => _send(post), child: Text(context.tr('send'))),
                 ],
               ),
             ),

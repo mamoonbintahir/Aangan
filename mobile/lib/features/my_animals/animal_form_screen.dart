@@ -203,7 +203,6 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ListTile(
-                            leading: const Icon(Icons.photo_library_outlined),
                             title: Text(ctx.tr('from_gallery')),
                             onTap: () {
                               Navigator.of(ctx).pop();
@@ -211,7 +210,6 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                             },
                           ),
                           ListTile(
-                            leading: const Icon(Icons.photo_camera_outlined),
                             title: Text(ctx.tr('take_photo')),
                             onTap: () {
                               Navigator.of(ctx).pop();
@@ -220,7 +218,6 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                           ),
                           if (_photo != null)
                             ListTile(
-                              leading: const Icon(Icons.delete_outline, color: AppColors.error),
                               title: Text(ctx.tr('remove_photo')),
                               onTap: () {
                                 Navigator.of(ctx).pop();
@@ -241,13 +238,14 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
                         size: 120,
                         radius: 60,
                       ),
-                      const PositionedDirectional(
+                      PositionedDirectional(
                         bottom: 0,
                         end: 0,
-                        child: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: AppColors.forest,
-                          child: Icon(Icons.camera_alt, color: Colors.white, size: 18),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: AppColors.forest, borderRadius: BorderRadius.circular(12)),
+                          child: Text(context.tr(_photo == null ? 'add_photo' : 'change'),
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                         ),
                       ),
                     ],
@@ -399,10 +397,9 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
+                child: TextButton(
                   onPressed: _pickDob,
-                  icon: const Icon(Icons.cake_outlined),
-                  label: Text(_dob == null
+                  child: Text(_dob == null
                       ? context.tr('dob_known')
                       : context.trf('born_on', {'date': Fmt.date(_dob!)})),
                 ),
@@ -410,10 +407,9 @@ class _AnimalFormScreenState extends ConsumerState<AnimalFormScreen> {
               const SizedBox(height: 16),
               Text(context.tr('acquired_optional'), style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              OutlinedButton(
                 onPressed: _pickDate,
-                icon: const Icon(Icons.event),
-                label: Text(_acquiredOn == null ? context.tr('select_date') : Fmt.date(_acquiredOn!)),
+                child: Text(_acquiredOn == null ? context.tr('select_date') : Fmt.date(_acquiredOn!)),
               ),
               const SizedBox(height: 16),
               AppTextField(

@@ -42,10 +42,9 @@ class BreedingSection extends ConsumerWidget {
         Row(
           children: [
             Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-            TextButton.icon(
+            TextButton(
               onPressed: () => context.push(Routes.addBreeding(animal.id)),
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(context.tr(birds ? 'add_clutch' : 'add_cross')),
+              child: Text(context.tr(birds ? 'add_clutch' : 'add_cross')),
             ),
           ],
         ),
@@ -207,7 +206,6 @@ class BreedingTile extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) const Icon(Icons.chevron_right, color: AppColors.textMuted),
         ],
       ),
     );

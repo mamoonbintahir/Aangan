@@ -25,6 +25,8 @@ services:
         sync: false
       - key: GEMINI_API_KEY # free key from aistudio.google.com
         sync: false
+      - key: POLLINATIONS_KEY # optional, free: enter.pollinations.ai
+        sync: false
       - key: CRON_SECRET # cron-job.org sends this in the x-cron-secret header
         generateValue: true
       - key: SUPPORT_EMAIL

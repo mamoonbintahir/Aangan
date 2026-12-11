@@ -103,20 +103,15 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          IconButton(tooltip: context.tr('share'), icon: const Icon(Icons.share_outlined), onPressed: _share),
-          IconButton(
-            tooltip: context.tr(saved ? 'unsave' : 'save'),
-            icon: Icon(saved ? Icons.favorite : Icons.favorite_border,
-                color: saved ? AppColors.error : null),
-            onPressed: () async {
+          TextButton(onPressed: _share, child: Text(context.tr('share'))),
+          TextButton(onPressed: () async {
               try {
                 final nowSaved = await ref.read(savedIdsProvider.notifier).toggle(l.id);
                 if (context.mounted) showSnack(context, context.tr(nowSaved ? 'saved_ok' : 'removed_ok'));
               } catch (_) {
                 if (context.mounted) showSnack(context, context.tr('error_message'), error: true);
               }
-            },
-          ),
+            }, child: Text(context.tr(saved ? 'unsave' : 'save'))),
           if (!_isOwn)
             PopupMenuButton<String>(
               onSelected: (v) {
@@ -127,6 +122,10 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                 PopupMenuItem(value: 'report', child: Text(context.tr('report_listing'))),
                 PopupMenuItem(value: 'block', child: Text(context.tr('block_seller'))),
               ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Text(context.tr('more'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
             ),
         ],
       ),
@@ -178,7 +177,7 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                 if (l.status == ListingStatus.sold)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: NoticeBanner(text: context.tr('listing_sold'), icon: Icons.sell_outlined),
+                    child: NoticeBanner(text: context.tr('listing_sold')),
                   ),
                 Text(Fmt.pkr(l.price),
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.forest)),
@@ -199,10 +198,10 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
-                      _InfoRow(icon: Icons.location_on_outlined, label: context.tr('city'), value: l.city),
-                      if (l.age != null) _InfoRow(icon: Icons.cake_outlined, label: context.tr('age'), value: l.age!),
-                      _InfoRow(icon: Icons.numbers, label: context.tr('quantity'), value: '${l.quantity}'),
-                      _InfoRow(icon: Icons.schedule, label: context.tr('posted'), value: Fmt.date(l.createdAt)),
+                      _InfoRow(label: context.tr('city'), value: l.city),
+                      if (l.age != null) _InfoRow(label: context.tr('age'), value: l.age!),
+                      _InfoRow(label: context.tr('quantity'), value: '${l.quantity}'),
+                      _InfoRow(label: context.tr('posted'), value: Fmt.date(l.createdAt)),
                     ],
                   ),
                 ),
@@ -244,7 +243,7 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                NoticeBanner(text: context.tr('safety_tips'), kind: NoticeKind.warning, icon: Icons.shield_outlined),
+                NoticeBanner(text: context.tr('safety_tips'), kind: NoticeKind.warning),
               ],
             ),
           ),
@@ -259,7 +258,6 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                     Expanded(
                       child: AppButton(
                         label: context.tr('edit'),
-                        icon: Icons.edit_outlined,
                         variant: AppButtonVariant.secondary,
                         onPressed: () => context.push(Routes.editListing(l.id)),
                       ),
@@ -273,7 +271,6 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                         Expanded(
                           child: AppButton(
                             label: context.tr('call'),
-                            icon: Icons.call_outlined,
                             variant: AppButtonVariant.secondary,
                             onPressed: _call,
                           ),
@@ -282,7 +279,6 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
                         Expanded(
                           child: AppButton(
                             label: 'WhatsApp',
-                            icon: Icons.chat_outlined,
                             onPressed: _whatsapp,
                           ),
                         ),
@@ -295,8 +291,7 @@ class _ListingDetailState extends ConsumerState<_ListingDetail> {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
-  final IconData icon;
+  const _InfoRow({required this.label, required this.value});
   final String label;
   final String value;
 
@@ -306,8 +301,6 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.textMuted),
-          const SizedBox(width: 10),
           Text(label, style: const TextStyle(color: AppColors.textMuted)),
           const Spacer(),
           Flexible(

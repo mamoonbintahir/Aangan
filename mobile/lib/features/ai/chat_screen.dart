@@ -305,21 +305,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         title: Text(context.tr('ask_ai')),
         actions: [
-          IconButton(
-            tooltip: context.tr(autoSpeak ? 'voice_replies_on' : 'voice_replies_off'),
-            icon: Icon(autoSpeak ? Icons.volume_up_outlined : Icons.volume_off_outlined),
-            onPressed: () => ref.read(autoSpeakProvider.notifier).state = !autoSpeak,
-          ),
-          IconButton(
-            tooltip: context.tr('ai_history'),
-            icon: const Icon(Icons.history),
-            onPressed: () => context.push(Routes.ai),
-          ),
-          IconButton(
-            tooltip: context.tr('new_chat'),
-            icon: const Icon(Icons.add_comment_outlined),
-            onPressed: () => context.pushReplacement(Routes.newChat()),
-          ),
+          TextButton(onPressed: () => ref.read(autoSpeakProvider.notifier).state = !autoSpeak, child: Text(context.tr(autoSpeak ? 'voice_replies_on' : 'voice_replies_off'))),
+          TextButton(onPressed: () => context.push(Routes.ai), child: Text(context.tr('ai_history'))),
+          TextButton(onPressed: () => context.pushReplacement(Routes.newChat()), child: Text(context.tr('new_chat'))),
         ],
       ),
       body: _loading
@@ -331,7 +319,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                     children: [
-                      NoticeBanner(text: context.tr('ai_disclaimer'), icon: Icons.health_and_safety_outlined),
+                      NoticeBanner(text: context.tr('ai_disclaimer')),
                       if (_animal != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
@@ -371,8 +359,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             borderColor: AppColors.errorBg,
                             child: Row(
                               children: [
-                                const Icon(Icons.error_outline, color: AppColors.error),
-                                const SizedBox(width: 8),
                                 Expanded(child: Text(_sendError!, style: const TextStyle(color: AppColors.error))),
                                 TextButton(
                                   onPressed: () => _send(_lastFailedText ?? ''),
@@ -491,7 +477,7 @@ class _Bubble extends StatelessWidget {
             if (message.urgent)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: NoticeBanner(text: context.tr('urgent_banner'), kind: NoticeKind.error, icon: Icons.local_hospital_outlined),
+                child: NoticeBanner(text: context.tr('urgent_banner'), kind: NoticeKind.error),
               ),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -500,7 +486,8 @@ class _Bubble extends StatelessWidget {
                 if (message.viaVoice)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 6, top: 2),
-                    child: Icon(Icons.mic, size: 16, color: mine ? AppColors.sage : AppColors.textMuted),
+                    child: Text(context.tr('voice_tag'),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: mine ? AppColors.sage : AppColors.textMuted)),
                   ),
                 Flexible(
                   child: SelectableText(
@@ -515,13 +502,7 @@ class _Bubble extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(
-                    tooltip: context.tr(playing ? 'stop' : 'listen'),
-                    visualDensity: VisualDensity.compact,
-                    style: IconButton.styleFrom(backgroundColor: AppColors.sage),
-                    icon: Icon(playing ? Icons.stop : Icons.volume_up, color: AppColors.forest, size: 20),
-                    onPressed: playing ? onStop : onPlay,
-                  ),
+                  TextButton(onPressed: playing ? onStop : onPlay, child: Text(context.tr(playing ? 'stop' : 'listen'))),
                   const SizedBox(width: 8),
                   if (playing)
                     SizedBox(
@@ -610,18 +591,14 @@ class _InputBar extends StatelessWidget {
                       AnimalAvatar(seed: pendingImage!, photo: pendingImage, size: 56, radius: 8),
                       const SizedBox(width: 8),
                       Expanded(child: Text(context.tr('image_attached'))),
-                      IconButton(tooltip: context.tr('remove'), icon: const Icon(Icons.close), onPressed: onRemoveImage),
+                      TextButton(onPressed: onRemoveImage, child: Text(context.tr('remove'))),
                     ],
                   ),
                 ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  IconButton(
-                    tooltip: context.tr('attach_photo'),
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    onPressed: sending ? null : onAttach,
-                  ),
+                  TextButton(onPressed: sending ? null : onAttach, child: Text(context.tr('attach_photo'))),
                   Expanded(
                     child: TextField(
                       controller: controller,
@@ -636,17 +613,11 @@ class _InputBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  hasText
-                      ? IconButton.filled(
-                          tooltip: context.tr('send'),
-                          icon: const Icon(Icons.send),
-                          onPressed: sending ? null : onSend,
-                        )
-                      : IconButton.filled(
-                          tooltip: context.tr('ask_by_voice'),
-                          icon: const Icon(Icons.mic),
-                          onPressed: sending ? null : onMic,
-                        ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                    onPressed: sending ? null : (hasText ? onSend : onMic),
+                    child: Text(context.tr(hasText ? 'send' : 'speak')),
+                  ),
                 ],
               ),
             ],
@@ -702,10 +673,9 @@ class _VoicePanel extends StatelessWidget {
                   Expanded(
                     child: Text(context.tr('voice_title'), style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
-                  TextButton.icon(
+                  TextButton(
                     onPressed: processing ? null : onClose,
-                    icon: const Icon(Icons.keyboard_outlined),
-                    label: Text(context.tr('type_instead')),
+                    child: Text(context.tr('type_instead')),
                   ),
                 ],
               ),
@@ -740,10 +710,12 @@ class _VoicePanel extends StatelessWidget {
                             padding: EdgeInsets.all(30),
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
                           )
-                        : Icon(
-                            recording ? Icons.stop : (state == VoiceState.error ? Icons.refresh : Icons.mic),
-                            color: Colors.white,
-                            size: 44,
+                        : Center(
+                            child: Text(
+                              context.tr(recording ? 'stop' : (state == VoiceState.error ? 'retry' : 'speak')),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                            ),
                           ),
                   ),
                 ),

@@ -75,21 +75,12 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
       appBar: AppBar(
         title: Text(context.tr('nav_market')),
         actions: [
-          IconButton(
-            tooltip: context.tr('my_listings'),
-            icon: const Icon(Icons.inventory_2_outlined),
-            onPressed: () => context.push(Routes.myListings),
-          ),
-          IconButton(
-            tooltip: context.tr('saved'),
-            icon: const Icon(Icons.favorite_border),
-            onPressed: () => context.push(Routes.saved),
-          ),
+          TextButton(onPressed: () => context.push(Routes.myListings), child: Text(context.tr('my_listings'))),
+          TextButton(onPressed: () => context.push(Routes.saved), child: Text(context.tr('saved'))),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(Routes.postListing),
-        icon: const Icon(Icons.add),
         label: Text(context.tr('post_listing')),
       ),
       body: Column(
@@ -109,18 +100,13 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: context.tr('search_hint'),
-                      prefixIcon: const Icon(Icons.search),
                       suffixIcon: _search.text.isEmpty
                           ? null
-                          : IconButton(
-                              tooltip: context.tr('clear'),
-                              icon: const Icon(Icons.close),
-                              onPressed: () {
+                          : TextButton(onPressed: () {
                                 _search.clear();
                                 _onSearchChanged('');
                                 setState(() {});
-                              },
-                            ),
+                              }, child: Text(context.tr('clear'))),
                     ),
                   ),
                 ),
@@ -128,12 +114,10 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
                 Badge(
                   isLabelVisible: query.activeFilterCount > 0,
                   label: Text('${query.activeFilterCount}'),
-                  child: IconButton.filledTonal(
-                    tooltip: context.tr('filters'),
-                    iconSize: 26,
-                    padding: const EdgeInsets.all(12),
-                    icon: const Icon(Icons.tune),
+                  child: FilledButton.tonal(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                     onPressed: () => showFilterSheet(context, ref),
+                    child: Text(context.tr('filters')),
                   ),
                 ),
               ],
@@ -263,8 +247,7 @@ class _SortButton extends ConsumerWidget {
           PopupMenuItem(value: e.key, child: Text(e.value)),
       ],
       child: Chip(
-        avatar: const Icon(Icons.sort, size: 18),
-        label: Text(labels[sort]!),
+        label: Text('${context.tr('sort')}: ${labels[sort]!}'),
       ),
     );
   }

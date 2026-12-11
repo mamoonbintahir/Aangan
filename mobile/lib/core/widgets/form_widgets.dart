@@ -91,14 +91,12 @@ class SelectTile extends StatelessWidget {
     required this.title,
     required this.selected,
     required this.onTap,
-    this.icon,
     this.subtitle,
     this.compact = false,
   });
 
   final String title;
   final String? subtitle;
-  final IconData? icon;
   final bool selected;
   final VoidCallback onTap;
   final bool compact;
@@ -125,8 +123,6 @@ class SelectTile extends StatelessWidget {
             padding: EdgeInsets.all(compact ? AppSpace.md : AppSpace.lg),
             child: Row(
               children: [
-                if (icon != null) Icon(icon, size: 28, color: AppColors.forest),
-                if (icon != null) const SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,11 +136,10 @@ class SelectTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Status is shown with an icon too, never colour alone.
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  color: selected ? AppColors.forest : AppColors.border,
-                ),
+                // Status is shown in words too, never colour alone.
+                if (selected)
+                  Text(context.tr('selected'),
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.forest, fontSize: 12.5)),
               ],
             ),
           ),
@@ -184,8 +179,7 @@ class CityField extends StatelessWidget {
           child: InputDecorator(
             decoration: InputDecoration(
               errorText: errorText,
-              suffixIcon: const Icon(Icons.expand_more),
-              prefixIcon: const Icon(Icons.location_on_outlined),
+              suffixText: context.tr('change'),
             ),
             child: Text(
               city ?? context.tr('select_city'),
@@ -232,7 +226,9 @@ class _CitySheetState extends State<_CitySheet> {
       return ListTile(
         title: Text(c.name),
         subtitle: showProvince && p != null ? Text(lang == 'ur' ? p.$2 : p.$1) : null,
-        trailing: isSel ? const Icon(Icons.check, color: AppColors.forest) : null,
+        trailing: isSel
+            ? Text(context.tr('selected'), style: const TextStyle(color: AppColors.forest, fontWeight: FontWeight.w700))
+            : null,
         selected: isSel,
         onTap: () => Navigator.of(context).pop(c.name),
       );
@@ -270,7 +266,6 @@ class _CitySheetState extends State<_CitySheet> {
       if (!exact && Catalog.isValidCustomCity(typed)) {
         rows.add(ListTile(
           key: const Key('custom_city'),
-          leading: const Icon(Icons.add_location_alt_outlined, color: AppColors.forest),
           title: Text(context.trf('use_custom_city', {'city': typed})),
           subtitle: Text(context.tr('custom_city_help')),
           onTap: () => Navigator.of(context).pop(typed),
@@ -288,7 +283,6 @@ class _CitySheetState extends State<_CitySheet> {
               autofocus: false,
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
                 hintText: context.tr('search_city'),
               ),
             ),

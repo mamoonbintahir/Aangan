@@ -31,7 +31,6 @@ class RemindersScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(context.tr('reminders'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showReminderSheet(context, ref, animalId: animalId),
-        icon: const Icon(Icons.add_alarm),
         label: Text(context.tr('add_reminder')),
       ),
       body: async.when(
@@ -58,8 +57,6 @@ class RemindersScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 onTap: () => showReminderSheet(context, ref, existing: r),
                 child: ListTile(
-                  leading: Icon(done ? Icons.check_circle_outline : Icons.alarm,
-                      color: done ? AppColors.textMuted : AppColors.forest),
                   title: Text(r.title,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
@@ -199,10 +196,9 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
               const SizedBox(height: 8),
               Text(context.tr('when'), style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              OutlinedButton(
                 onPressed: _pickDateTime,
-                icon: const Icon(Icons.event),
-                label: Text(Fmt.dateTime(_at)),
+                child: Text(Fmt.dateTime(_at)),
               ),
               const SizedBox(height: 16),
               Text(context.tr('repeat'), style: const TextStyle(fontWeight: FontWeight.w600)),

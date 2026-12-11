@@ -73,7 +73,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'new_post',
         onPressed: () => context.push(Routes.newPost()),
-        icon: const Icon(Icons.edit_outlined),
         label: Text(context.tr('new_post')),
       ),
     );

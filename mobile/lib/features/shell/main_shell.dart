@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/app_strings.dart';
+import '../../core/theme/app_colors.dart';
 
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.navigationShell});
@@ -12,40 +13,76 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (i) => navigationShell.goBranch(
+      bottomNavigationBar: _TextTabBar(
+        current: navigationShell.currentIndex,
+        labels: [
+          context.tr('nav_home'),
+          context.tr('nav_market'),
+          context.tr('nav_animals'),
+          context.tr('nav_community'),
+          context.tr('nav_profile'),
+        ],
+        onTap: (i) => navigationShell.goBranch(
           i,
           // Tapping the active tab returns it to its first screen.
           initialLocation: i == navigationShell.currentIndex,
         ),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: context.tr('nav_home'),
+      ),
+    );
+  }
+}
+
+/// Bottom tabs as plain words: the active tab is bold, green and underlined.
+class _TextTabBar extends StatelessWidget {
+  const _TextTabBar({required this.current, required this.labels, required this.onTap});
+  final int current;
+  final List<String> labels;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.white,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 58,
+          child: Row(
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: i == current,
+                    button: true,
+                    child: InkWell(
+                      onTap: () => onTap(i),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: i == current ? AppColors.forest : Colors.transparent, width: 3),
+                          ),
+                        ),
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: i == current ? FontWeight.w800 : FontWeight.w500,
+                            color: i == current ? AppColors.forest : AppColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.storefront_outlined),
-            selectedIcon: const Icon(Icons.storefront),
-            label: context.tr('nav_market'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.pets_outlined),
-            selectedIcon: const Icon(Icons.pets),
-            label: context.tr('nav_animals'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.forum_outlined),
-            selectedIcon: const Icon(Icons.forum),
-            label: context.tr('nav_community'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: context.tr('nav_profile'),
-          ),
-        ],
+        ),
       ),
     );
   }

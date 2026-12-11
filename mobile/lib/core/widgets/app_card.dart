@@ -77,37 +77,26 @@ class NoticeBanner extends StatelessWidget {
     super.key,
     required this.text,
     this.kind = NoticeKind.info,
-    this.icon,
   });
 
   final String text;
   final NoticeKind kind;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, defaultIcon) = switch (kind) {
-      NoticeKind.info => (AppColors.mutedBlue, AppColors.forestDark, Icons.info_outline),
-      NoticeKind.warning => (AppColors.warningBg, AppColors.warning, Icons.warning_amber_rounded),
-      NoticeKind.error => (AppColors.errorBg, AppColors.error, Icons.error_outline),
+    final (bg, fg) = switch (kind) {
+      NoticeKind.info => (AppColors.mutedBlue, AppColors.forestDark),
+      NoticeKind.warning => (AppColors.warningBg, AppColors.warning),
+      NoticeKind.error => (AppColors.errorBg, AppColors.error),
     };
     return Container(
       padding: const EdgeInsets.all(AppSpace.md),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: BorderDirectional(start: BorderSide(color: fg, width: 4)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon ?? defaultIcon, color: fg, size: 20),
-          const SizedBox(width: AppSpace.sm),
-          Expanded(
-            child: Text(text,
-                style: TextStyle(color: fg, fontSize: 13.5, height: 1.4)),
-          ),
-        ],
-      ),
+      child: Text(text, style: TextStyle(color: fg, fontSize: 13.5, height: 1.4)),
     );
   }
 }

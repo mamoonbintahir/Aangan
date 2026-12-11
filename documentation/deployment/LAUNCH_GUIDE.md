@@ -15,6 +15,7 @@ developer and it cannot be avoided. **Everything else below is on a free plan wi
 | Render Free | API + admin panel | 750 hours / month; sleeps after 15 min idle |
 | cron-job.org | daily weather alerts, keeps API warm | free |
 | Open-Meteo + MET Norway | weather | free, no key |
+| Pollinations.ai | AI sample pictures in the Space Planner | free; optional free key removes the rate limit and watermark |
 
 Reminders and expected birth / hatch dates are scheduled **on the phone** (no server cost), so they
 work even while the free server sleeps.

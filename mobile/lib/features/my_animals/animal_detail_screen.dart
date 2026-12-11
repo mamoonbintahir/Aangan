@@ -76,21 +76,9 @@ class _AnimalDetail extends ConsumerWidget {
             expandedHeight: 280,
             pinned: true,
             actions: [
-              IconButton(
-                tooltip: context.tr('share_to_community'),
-                icon: const Icon(Icons.ios_share),
-                onPressed: () => context.push(Routes.newPost(animalId: a.id)),
-              ),
-              IconButton(
-                tooltip: context.tr('edit'),
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => context.push(Routes.editAnimal(a.id)),
-              ),
-              IconButton(
-                tooltip: context.tr('delete'),
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _delete(context, ref),
-              ),
+              TextButton(onPressed: () => context.push(Routes.newPost(animalId: a.id)), child: Text(context.tr('share_to_community'))),
+              TextButton(onPressed: () => context.push(Routes.editAnimal(a.id)), child: Text(context.tr('edit'))),
+              TextButton(onPressed: () => _delete(context, ref), child: Text(context.tr('delete'))),
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: AnimalAvatar(
@@ -110,8 +98,6 @@ class _AnimalDetail extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(child: Text(a.displayName(lang), style: Theme.of(context).textTheme.headlineSmall)),
-                    const Icon(Icons.lock_outline, size: 16, color: AppColors.textMuted),
-                    const SizedBox(width: 4),
                     Text(context.tr('private'), style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
@@ -120,19 +106,16 @@ class _AnimalDetail extends ConsumerWidget {
                 Row(
                   children: [
                     _Action(
-                      icon: Icons.auto_awesome,
                       label: context.tr('ask_ai_about'),
                       onTap: () => context.push(Routes.newChat(animalId: a.id)),
                     ),
                     const SizedBox(width: 10),
                     _Action(
-                      icon: Icons.home_work_outlined,
                       label: context.tr('plan_housing'),
                       onTap: () => context.push(Routes.planner(categoryId: a.categoryId)),
                     ),
                     const SizedBox(width: 10),
                     _Action(
-                      icon: Icons.alarm_add_outlined,
                       label: context.tr('add_reminder'),
                       onTap: () => context.push(Routes.reminders(animalId: a.id)),
                     ),
@@ -198,7 +181,6 @@ class _AnimalDetail extends ConsumerWidget {
                       children: [
                         for (final r in reminders)
                           ListTile(
-                            leading: const Icon(Icons.alarm),
                             title: Text(r.title),
                             subtitle: Text(Fmt.dateTime(r.nextOccurrence(now))),
                           ),
@@ -216,8 +198,7 @@ class _AnimalDetail extends ConsumerWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.icon, required this.label, required this.onTap});
-  final IconData icon;
+  const _Action({required this.label, required this.onTap});
   final String label;
   final VoidCallback onTap;
 
@@ -234,8 +215,6 @@ class _Action extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
             child: Column(
               children: [
-                Icon(icon, color: AppColors.forestDark),
-                const SizedBox(height: 6),
                 Text(label,
                     textAlign: TextAlign.center,
                     maxLines: 2,

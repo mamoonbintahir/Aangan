@@ -8,7 +8,6 @@ class AppButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.icon,
     this.variant = AppButtonVariant.primary,
     this.loading = false,
     this.expanded = true,
@@ -16,7 +15,6 @@ class AppButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
   final AppButtonVariant variant;
   final bool loading;
   final bool expanded;
@@ -36,7 +34,6 @@ class AppButton extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
               Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
             ],
           );

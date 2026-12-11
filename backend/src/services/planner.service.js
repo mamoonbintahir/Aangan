@@ -106,6 +106,8 @@ async function generatePlan(input, { lang = 'ur', group, categoryName, weather }
             indoor: input.indoor,
             city: input.city,
             notes: input.notes || null,
+            setupType: input.setupType || null,
+            breed: input.breed || null,
             weather: weather ? { now: `${weather.tempC}°C ${weather.condition}`, next3Days: weather.days?.slice(0, 3), tip } : null,
           }),
         },

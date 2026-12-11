@@ -61,9 +61,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.check_circle_outline, color: AppColors.forest, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(context.tr(p))),
+                        Expanded(child: Text('•  ${context.tr(p)}')),
                       ],
                     ),
                   ),
@@ -78,16 +76,13 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
           const SizedBox(height: 8),
           Text(context.tr('delete_account_info'), style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          OutlinedButton(
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.error,
               side: const BorderSide(color: AppColors.error),
             ),
             onPressed: _deleting ? null : _deleteAccount,
-            icon: _deleting
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.delete_forever_outlined),
-            label: Text(context.tr('delete_account')),
+            child: Text(context.tr('delete_account')),
           ),
         ],
       ),
@@ -113,6 +108,7 @@ class HelpScreen extends StatelessWidget {
                 for (final n in faqs)
                   ExpansionTile(
                     shape: const Border(),
+                    trailing: const SizedBox.shrink(),
                     title: Text(context.tr('faq_q$n'), style: const TextStyle(fontWeight: FontWeight.w600)),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +122,6 @@ class HelpScreen extends StatelessWidget {
           const SizedBox(height: 8),
           AppButton(
             label: 'WhatsApp',
-            icon: Icons.chat_outlined,
             onPressed: () => launchUrl(
               Uri.parse('https://wa.me/${PkPhone.whatsappDigits(AppConfig.supportWhatsApp)}'),
               mode: LaunchMode.externalApplication,
@@ -135,7 +130,6 @@ class HelpScreen extends StatelessWidget {
           const SizedBox(height: 8),
           AppButton(
             label: AppConfig.supportEmail,
-            icon: Icons.email_outlined,
             variant: AppButtonVariant.secondary,
             onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail)),
           ),

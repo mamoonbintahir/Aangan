@@ -71,7 +71,6 @@ class WelcomeScreen extends StatelessWidget {
               const SizedBox(height: AppSpace.md),
               AppButton(
                 label: context.tr('get_started'),
-                icon: Icons.arrow_forward,
                 onPressed: () => context.push(Routes.language),
               ),
             ],

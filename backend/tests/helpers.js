@@ -78,11 +78,11 @@ function mockFetch(handler) {
   global.fetch = jest.fn(async (url, init) => {
     const r = await handler(String(url), init);
     if (r instanceof Error) throw r;
-    const { status = 200, json, body } = r;
+    const { status = 200, json, body, headers = {} } = r;
     return {
       ok: status >= 200 && status < 300,
       status,
-      headers: { get: () => null },
+      headers: { get: (k) => headers[String(k).toLowerCase()] ?? null },
       json: async () => json,
       text: async () => (json ? JSON.stringify(json) : String(body || '')),
       arrayBuffer: async () => Buffer.from(body || 'ID3fake-mp3'),

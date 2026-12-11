@@ -18,6 +18,7 @@ import '../../data/models/weather.dart';
 import '../../data/providers.dart';
 import '../auth/session_controller.dart';
 import '../home/weather_providers.dart';
+import 'layout_engine.dart';
 import 'planner_providers.dart';
 
 /// Smart Space Planner input form. Kept deliberately short.
@@ -37,6 +38,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   final _height = TextEditingController();
   final _notes = TextEditingController();
   String? _categoryId;
+  SetupType? _setup;
+  String? _breed;
   bool _indoor = true;
   String? _city;
   bool _categoryError = false;
@@ -45,11 +48,16 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   @override
   void initState() {
     super.initState();
-    _categoryId = widget.initialCategoryId;
     _city = ref.read(sessionProvider).user?.city;
-    if (_categoryId != null && Catalog.byId(_categoryId!).group == AnimalGroup.livestock) {
-      _indoor = false;
-    }
+    if (widget.initialCategoryId != null) _pickCategory(widget.initialCategoryId!);
+  }
+
+  void _pickCategory(String id) {
+    _categoryId = id;
+    _categoryError = false;
+    _breed = null;
+    _setup = setupsFor(id).first;
+    _indoor = Catalog.byId(id).group == AnimalGroup.birds && _setup == SetupType.cageRack;
   }
 
   @override
@@ -74,6 +82,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       indoor: _indoor,
       city: _city!,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      setupType: _setup?.key,
+      breed: _breed,
     );
     // Weather is optional context — planning still works without it.
     WeatherInfo? weather;
@@ -105,10 +115,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       appBar: AppBar(
         title: Text(context.tr('space_planner')),
         actions: [
-          TextButton.icon(
+          TextButton(
             onPressed: () => context.push(Routes.savedDesigns),
-            icon: const Icon(Icons.bookmarks_outlined),
-            label: Text(context.tr('saved')),
+            child: Text(context.tr('saved')),
           ),
         ],
       ),
@@ -130,10 +139,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                     ChoiceChip(
                       label: Text(c.label(lang)),
                       selected: _categoryId == c.id,
-                      onSelected: (_) => setState(() {
-                        _categoryId = c.id;
-                        _categoryError = false;
-                      }),
+                      onSelected: (_) => setState(() => _pickCategory(c.id)),
                     ),
                 ],
               ),
@@ -142,7 +148,46 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(context.tr('v_category'), style: const TextStyle(color: AppColors.error)),
                 ),
+              if (_categoryId != null) ...[
+                const SizedBox(height: 20),
+                Text(context.tr('what_to_build'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                for (final s in setupsFor(_categoryId!))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SelectTile(
+                      title: context.tr('setup_${s.key}'),
+                      subtitle: context.tr('setup_${s.key}_desc'),
+                      selected: _setup == s,
+                      compact: true,
+                      onTap: () => setState(() {
+                        _setup = s;
+                        if (s == SetupType.cageRack) _indoor = true;
+                        if (s == SetupType.tieStall || s == SetupType.loosePen || s == SetupType.machan) _indoor = false;
+                      }),
+                    ),
+                  ),
+                if (Catalog.byId(_categoryId!).breeds.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(context.tr('type_optional'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final b in Catalog.byId(_categoryId!).breeds)
+                        ChoiceChip(
+                          label: Text(b),
+                          selected: _breed == b,
+                          onSelected: (sel) => setState(() => _breed = sel ? b : null),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
               const SizedBox(height: 20),
+              Text(context.tr('your_space'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -181,8 +226,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               const SizedBox(height: 16),
               SegmentedButton<bool>(
                 segments: [
-                  ButtonSegment(value: true, icon: const Icon(Icons.house_outlined), label: Text(context.tr('indoor'))),
-                  ButtonSegment(value: false, icon: const Icon(Icons.park_outlined), label: Text(context.tr('outdoor'))),
+                  ButtonSegment(value: true, label: Text(context.tr('indoor'))),
+                  ButtonSegment(value: false, label: Text(context.tr('outdoor'))),
                 ],
                 selected: {_indoor},
                 onSelectionChanged: (s) => setState(() => _indoor = s.first),
@@ -200,7 +245,6 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               const SizedBox(height: 8),
               AppButton(
                 label: context.tr('generate_plan'),
-                icon: Icons.auto_awesome,
                 loading: _generating,
                 onPressed: _generate,
               ),

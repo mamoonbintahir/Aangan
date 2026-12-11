@@ -89,14 +89,7 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Row(
-        children: [
-          Icon(error ? Icons.error_outline : Icons.check_circle_outline,
-              color: Colors.white, size: 20),
-          const SizedBox(width: AppSpace.sm),
-          Expanded(child: Text(message)),
-        ],
-      ),
+      content: Text(message),
       backgroundColor: error ? AppColors.error : AppColors.charcoal,
     ));
 }

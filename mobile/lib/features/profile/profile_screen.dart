@@ -34,19 +34,11 @@ class ProfileScreen extends ConsumerWidget {
           child: AppCard(padding: EdgeInsets.zero, child: Column(children: tiles)),
         );
 
-    Widget tile(IconData icon, String key, VoidCallback onTap, {String? trailing}) => ListTile(
-          leading: Icon(icon),
-          title: Text(context.tr(key)),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (trailing != null)
-                Text(trailing, style: Theme.of(context).textTheme.bodySmall),
-              const Icon(Icons.chevron_right, color: AppColors.textMuted),
-            ],
-          ),
-          onTap: onTap,
-        );
+    Widget tile(String key, VoidCallback onTap, {String? trailing}) => ListTile(
+      title: Text(context.tr(key)),
+      trailing: trailing == null ? null : Text(trailing, style: Theme.of(context).textTheme.bodySmall),
+      onTap: onTap,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('nav_profile'))),
@@ -84,41 +76,40 @@ class ProfileScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.edit_outlined, color: AppColors.forest),
+                  Text(context.tr('edit'), style: const TextStyle(color: AppColors.forest, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
           ),
           group([
-            tile(Icons.inventory_2_outlined, 'my_listings', () => context.push(Routes.myListings)),
-            tile(Icons.favorite_border, 'saved_listings', () => context.push(Routes.saved)),
-            tile(Icons.bookmarks_outlined, 'saved_designs', () => context.push(Routes.savedDesigns)),
-            tile(Icons.pets_outlined, 'nav_animals', () => context.go(Routes.animals)),
-            tile(Icons.alarm, 'reminders', () => context.push(Routes.reminders())),
-            tile(Icons.chat_bubble_outline, 'ai_history', () => context.push(Routes.ai)),
+            tile('my_listings', () => context.push(Routes.myListings)),
+            tile('saved_listings', () => context.push(Routes.saved)),
+            tile('saved_designs', () => context.push(Routes.savedDesigns)),
+            tile('nav_animals', () => context.go(Routes.animals)),
+            tile('reminders', () => context.push(Routes.reminders())),
+            tile('ai_history', () => context.push(Routes.ai)),
           ]),
           group([
-            tile(Icons.translate, 'language', () => context.push(Routes.languageSettings),
+            tile('language', () => context.push(Routes.languageSettings),
                 trailing: lang == 'ur' ? 'اردو' : 'English'),
-            tile(Icons.location_on_outlined, 'city', () => context.push(Routes.editProfile),
+            tile('city', () => context.push(Routes.editProfile),
                 trailing: user?.city),
-            tile(Icons.notifications_none, 'notifications', () => context.push(Routes.notifications)),
-            tile(Icons.privacy_tip_outlined, 'privacy', () => context.push(Routes.privacy)),
+            tile('notifications', () => context.push(Routes.notifications)),
+            tile('privacy', () => context.push(Routes.privacy)),
           ]),
           group([
-            tile(Icons.help_outline, 'help_support', () => context.push(Routes.help)),
-            tile(Icons.info_outline, 'about', () => context.push(Routes.about)),
+            tile('help_support', () => context.push(Routes.help)),
+            tile('about', () => context.push(Routes.about)),
           ]),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: OutlinedButton.icon(
+            child: OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.error,
                 side: const BorderSide(color: AppColors.error),
               ),
               onPressed: () => _logout(context, ref),
-              icon: const Icon(Icons.logout),
-              label: Text(context.tr('logout')),
+              child: Text(context.tr('logout')),
             ),
           ),
         ],

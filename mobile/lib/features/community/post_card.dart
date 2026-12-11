@@ -105,6 +105,10 @@ class PostCard extends ConsumerWidget {
                     if (!p.mine)
                       PopupMenuItem(value: 'block', child: Text(context.trf('block_user', {'name': p.authorName}))),
                   ],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Text(context.tr('more'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ),
                 ),
               ],
             ),
@@ -129,25 +133,24 @@ class PostCard extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
               children: [
-                TextButton.icon(
+                TextButton(
                   onPressed: () => ref.read(feedProvider.notifier).toggleLike(p),
-                  icon: Icon(p.likedByMe ? Icons.favorite : Icons.favorite_border,
-                      color: p.likedByMe ? AppColors.error : AppColors.textMuted),
-                  label: Text('${p.likeCount}', style: const TextStyle(color: AppColors.charcoal)),
-                ),
-                TextButton.icon(
-                  onPressed: inDetail ? null : () => context.push(Routes.post(p.id)),
-                  icon: const Icon(Icons.mode_comment_outlined, color: AppColors.textMuted),
-                  label: Text('${p.commentCount}', style: const TextStyle(color: AppColors.charcoal)),
-                ),
-                const Spacer(),
-                IconButton(
-                  tooltip: context.tr('share'),
-                  icon: const Icon(Icons.share_outlined, color: AppColors.textMuted),
-                  onPressed: () => Share.share(
-                    '${p.authorName}: ${p.text}\n${context.tr('shared_from_aangan')}',
+                  child: Text(
+                    '${context.tr(p.likedByMe ? 'liked' : 'like')} · ${p.likeCount}',
+                    style: TextStyle(
+                      color: p.likedByMe ? AppColors.error : AppColors.charcoal,
+                      fontWeight: p.likedByMe ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ),
+                TextButton(
+                  onPressed: inDetail ? null : () => context.push(Routes.post(p.id)),
+                  child: Text('${context.tr('comments')} · ${p.commentCount}', style: const TextStyle(color: AppColors.charcoal)),
+                ),
+                const Spacer(),
+                TextButton(onPressed: () => Share.share(
+                    '${p.authorName}: ${p.text}\n${context.tr('shared_from_aangan')}',
+                  ), child: Text(context.tr('share'))),
               ],
             ),
           ),

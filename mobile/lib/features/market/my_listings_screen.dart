@@ -33,7 +33,6 @@ class MyListingsScreen extends ConsumerWidget {
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => context.push(Routes.postListing),
-          icon: const Icon(Icons.add),
           label: Text(context.tr('post_listing')),
         ),
         body: async.when(
@@ -149,6 +148,10 @@ class _StatusList extends ConsumerWidget {
                     PopupMenuItem(value: 'sold', child: Text(context.tr('mark_sold'))),
                   PopupMenuItem(value: 'delete', child: Text(context.tr('delete'))),
                 ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Text(context.tr('more'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
               ),
             ],
           ),

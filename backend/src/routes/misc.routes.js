@@ -12,11 +12,47 @@ const { getWeather } = require('../integrations/weather');
 const { storeImage } = require('../integrations/storage');
 const { generatePlan } = require('../services/planner.service');
 const { logger } = require('../utils/logger');
+const { env } = require('../config/env');
 
 const imageUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: 1 },
 });
+
+// Public: AI sample picture for a planner layout option. Uses Pollinations
+// (free). With POLLINATIONS_KEY set (free registration) the image is fetched
+// server-side without watermark/strict rate limit; otherwise the app is
+// redirected to the keyless endpoint. Prompts are layout descriptions only.
+const imageQuery = z.object({
+  prompt: z.string().trim().min(10).max(500),
+  seed: z.coerce.number().int().min(0).max(1e9).default(1),
+  w: z.coerce.number().int().min(256).max(1024).default(768),
+  h: z.coerce.number().int().min(256).max(1024).default(512),
+});
+router.get('/planner/image', limits.ai, ah(async (req, res) => {
+  const q = imageQuery.safeParse(req.query);
+  if (!q.success) throw errors.badRequest('validation_error', 'Invalid image request');
+  const { prompt, seed, w, h } = q.data;
+  const enc = encodeURIComponent(prompt);
+  const params = `width=${w}&height=${h}&seed=${seed}&nologo=true&model=flux`;
+  if (!env.pollinationsKey) {
+    res.set('Cache-Control', 'public, max-age=86400');
+    return res.redirect(302, `${env.imageGenUrl}/prompt/${enc}?${params}`);
+  }
+  try {
+    const r = await fetch(`${env.imageGenKeyedUrl}/${enc}?${params}`, {
+      headers: { Authorization: `Bearer ${env.pollinationsKey}` },
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!r.ok || !String(r.headers.get('content-type')).startsWith('image/')) throw new Error(`status ${r.status}`);
+    res.set('Content-Type', r.headers.get('content-type'));
+    res.set('Cache-Control', 'public, max-age=604800');
+    res.send(Buffer.from(await r.arrayBuffer()));
+  } catch (err) {
+    logger.warn({ err: err.message }, 'Planner image failed');
+    throw errors.unavailable('image_unavailable', 'Sample picture is not available right now');
+  }
+}));
 
 // Public: reference data used before login too.
 router.get('/catalog', ah(async (_req, res) => {
@@ -55,6 +91,8 @@ const plannerInput = z.object({
   indoor: z.boolean(),
   city: z.string().trim().refine(isValidCity, 'Unsupported city').transform(canonicalCity),
   notes: z.string().trim().max(300).nullish(),
+  setupType: z.enum(['cage_rack', 'aviary', 'loft', 'coop_run', 'tie_stall', 'loose_pen', 'machan']).nullish(),
+  breed: z.string().trim().max(60).nullish(),
   lang: z.enum(['en', 'ur']).optional(),
 });
 
