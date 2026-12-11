@@ -14,6 +14,7 @@ class MainShell extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: _TextTabBar(
+        key: const Key('bottom_tabs'),
         current: navigationShell.currentIndex,
         labels: [
           context.tr('nav_home'),
@@ -34,7 +35,7 @@ class MainShell extends StatelessWidget {
 
 /// Bottom tabs as plain words: the active tab is bold, green and underlined.
 class _TextTabBar extends StatelessWidget {
-  const _TextTabBar({required this.current, required this.labels, required this.onTap});
+  const _TextTabBar({super.key, required this.current, required this.labels, required this.onTap});
   final int current;
   final List<String> labels;
   final ValueChanged<int> onTap;

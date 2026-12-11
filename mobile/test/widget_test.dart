@@ -52,7 +52,7 @@ void main() {
     await pumpApp(tester, {'session.lang': 'en', 'session.user': _onboardedUser});
     expect(find.text('Ali'), findsOneWidget);
     expect(find.text('Ask Aangan AI'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('bottom_tabs')), findsOneWidget);
 
     await tester.tap(find.text('Market').last);
     await tester.pumpAndSettle();
@@ -62,7 +62,7 @@ void main() {
 
   testWidgets('Urdu renders right-to-left', (tester) async {
     await pumpApp(tester, {'session.lang': 'ur', 'session.user': _onboardedUser});
-    final dir = Directionality.of(tester.element(find.byType(NavigationBar)));
+    final dir = Directionality.of(tester.element(find.byKey(const Key('bottom_tabs'))));
     expect(dir, TextDirection.rtl);
     expect(find.text('منڈی'), findsWidgets);
     await flush(tester);
