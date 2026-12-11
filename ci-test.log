@@ -1,0 +1,99 @@
+00:00 +0: loading /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart
+00:00 +0: /home/runner/work/Aangan/Aangan/mobile/test/unit/validators_test.dart: PkPhone.normalize accepts common Pakistani formats
+00:00 +1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +2: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +3: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +4: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +5: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +6: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +7: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +8: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +9: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +10: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +11: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +12: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +13: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:00 +14: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +15: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +16: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +17: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +18: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: new user lands on welcome and can reach phone entry
+00:01 +19: /home/runner/work/Aangan/Aangan/mobile/test/unit/breeding_weather_test.dart: Weather realism demo weather follows climate: Jacobabad hotter than Murree-like north in June
+00:01 +20: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
+00:01 +21: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
+00:01 +22: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "NavigationBar": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart:55:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart line 55
+The test description was:
+  signed-in user goes to Home with bottom navigation
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +22 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation [E]
+  Test failed. See exception logs above.
+  The test description was: signed-in user goes to Home with bottom navigation
+  
+00:02 +22 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +23 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +24 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +25 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +26 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +27 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +28 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +29 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +30 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+00:02 +31 -1: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:887:30)
+#2      main.<anonymous closure> (file:///home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart:65:42)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Urdu renders right-to-left
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +31 -2: /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left [E]
+  Test failed. See exception logs above.
+  The test description was: Urdu renders right-to-left
+  
+00:03 +31 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Restricted species guard flags protected wildlife in English, Roman Urdu and Urdu
+00:03 +32 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Restricted species guard does not flag normal listings or substrings
+00:03 +33 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Restricted species guard mock backend rejects restricted listings
+00:04 +34 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Marketplace search (mock) filters by city, group and price, sorts by price
+00:04 +35 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Marketplace search (mock) paginates
+00:05 +36 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: AI safety (mock) detects urgent symptoms in English, Roman Urdu and Urdu
+00:05 +37 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: AI safety (mock) listing assistant never invents health or vaccination claims
+00:06 +38 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Reminders daily reminder rolls forward to the next occurrence
+00:06 +39 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Reminders one-off reminder in the past is done
+00:06 +40 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Weather tips heat, rain, cold and none
+00:06 +41 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Localisation every English key has an Urdu translation
+00:06 +42 -2: /home/runner/work/Aangan/Aangan/mobile/test/unit/domain_test.dart: Localisation falls back to English, then to the key
+00:06 +43 -2: Some tests failed.
+
+Failing tests:
+  /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: Urdu renders right-to-left
+  /home/runner/work/Aangan/Aangan/mobile/test/widget_test.dart: signed-in user goes to Home with bottom navigation
